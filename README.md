@@ -640,6 +640,61 @@ src/
 
 ---
 
+## Release notes - 0.7.0
+
+<img src="build/icon.png" width="72" alt="datacomposa icon">
+
+The **datacomposa** release. dataFLOU_compositor has a new name, a new icon and Palinopsia's look, and its mesh node now runs dataflou's own core **9.3**, so it plays on the same mesh as Palinopsia, the Dataflou app, Max and `dataflou-node`.
+
+### Before you update
+
+- **The mesh moves together.** datacomposa 0.7 speaks dataflou protocol 4 (core 9.1 and later). Nodes still on core 8, including datacomposa 0.6.7, are shown by name as refused and cannot talk to it. Mesh connections made in 0.6.7 do not carry over (core 9 cannot read them); the node keeps its identity, so other nodes still recognise it.
+- **Your settings come with you.** The first launch copies your theme, layout, Pool and Scene libraries, autosaves and mesh identity from the old settings folder (`dataflou-compositor`) to `datacomposa`; the old folder is left as it was. An existing `Documents/dataFLOU/Sessions` folder keeps being used.
+- **Windows** : the installer is meant to replace 0.6.7 in place (it keeps the same app id); if both show up in Installed apps, uninstall dataFLOU_compositor. **macOS** : the app is now `datacomposa.app`; the old `dataFLOU_compositor.app` can be deleted.
+
+### The new name : datacomposa
+
+**dataflou** is now the name of Alex Burton's mesh, which this app is a node of; the app itself is **datacomposa**. The window title, the installers, the wordmark and every text of the app say so. The GitHub repository moved to `filliformes/datacomposa` (the old address redirects).
+
+### The app icon : the Grille
+
+<img src="build/icon.png" width="128" alt="the Grille">
+
+The scene grid, one rising phrase in the dataflou colours, and the playing scene outlined in orange. It is the icon of the Windows app and installer, the macOS app and the Linux AppImage, and of the running window (0.6.7 shipped Electron's default icon). It comes from `build/icon.svg`; `npm run icons` makes the PNG, ICO and ICNS files. The other four proposals are in `docs/logo-proposals`.
+
+### The Palinopsia look
+
+- **Slim sliders** : a rounded line filled in the accent colour, blue while a modulator moves it.
+- **Glass** : a light sheen on buttons, dropdowns, panels and the top bar; a held slider's thumb turns into a glass lens and its line into a string that bends toward your hand. **Glass** in the Preferences bar turns it off (saved on this computer).
+- **The DATACOMPOSA wordmark**, in spaced mono capitals with a faint colour fringe. Click it for Preferences, as before.
+- The same in every theme, light and rich ones included.
+
+### dataflou mesh on core 9.3 (Pool → Mesh)
+
+The node is now dataflou's own core, through the native module Palinopsia uses, and Pool → Mesh is Palinopsia's dataflou section.
+
+- **Publish** : choose what the mesh sees, by group or one parameter at a time. Groups : **Transport** (GO and Stop as triggers, playing, playing scene, BPM), **Meta knobs** (A1 … D8), **Scenes** (a trigger each) and **each Instrument** (its Parameters; more than four numbers become one array). Default : Transport + Meta knobs.
+- **What the mesh can play** : a Meta knob, GO, Stop, any scene. A wire into a Meta knob can be shaped (**⚙** : part of the range, invert, smoothing, and glide back to where the knob was when its source is lost).
+- **Network** : every node of the universe, online or remembered, with its parameters : **⌖** locate it on its node, **◉** watch it live, wire it **→ datacomposa** (a free Meta knob, or any of our destinations) or feed it **← datacomposa**. Older nodes are listed as refused.
+- **Learn → Meta knob** : click it, move a control on any node; the one that moved the most is wired to the first free Meta knob, named after it.
+- **Data** : what flows in and out, live, with a small graph of each value.
+- **Connections** : every wire with how ours stand (bound, waiting, grounding, free), and where each lives : **PC** (this computer, every session) or **SESSION** (saved in the session file, played when it is open). "new wires" sets where a new one goes.
+- **visualizer ↗** : dataflou's own web visualizer, served by datacomposa on this computer. **identify** shows this node in every visualizer; **halt mesh** is dataflou's mesh-wide stop.
+- **Mesh scenes recall ours** (off by default) : a mesh scene number also fires datacomposa's scene of that number.
+- A Meta knob played from the mesh moves at once and stays light on the app, even with large sessions; the app does not echo back a value the mesh just played.
+
+### Sessions : .dcomp.json
+
+New sessions, Save As and autosaves use `.dcomp.json`. Sessions saved as `.dflou.json` open as before, and crash recovery lists old and new autosaves together.
+
+### Under the hood
+
+- `native/dataflou` : the dataflou node (core 9.3, C API 0.6), the same module as Palinopsia's, built for each platform in CI (macOS : Apple Silicon and Intel joined). The TypeScript port of core 8 and its mDNS packages are gone.
+- `npm run test:mesh` checks the node against Alex's `dataflou-node` 9.3.
+- Tested on Windows : against `dataflou-node` 9.3, and next to Palinopsia on one mesh (knobs both ways). Not yet tested : two computers, the macOS and Linux builds (made by CI), ESP32 nodes.
+
+---
+
 ## Release notes - 0.6.7
 
 The **dataflou mesh** release. dataFLOU joins Alex Burton's **dataflou** parameter network as a full node: it discovers the other nodes, publishes its own Parameters, scenes, transport and Meta knobs, and lets any node's source drive a Meta knob or fire a scene — through a complete TypeScript implementation of the dataflou protocol, running inside the app.
