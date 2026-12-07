@@ -30,3 +30,6 @@ dist-tsc/
 /fonts/
 /theme-mockups.html
 /embed-fonts.js
+
+# The dataflou addon is built per checkout (native/dataflou/README.md)
+native/dataflou/build/

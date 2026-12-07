@@ -1,0 +1,6 @@
+{
+  "name": "datacomposa-dataflou",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The dataflou node (N-API addon on the dataflou C interface), copied from Palinopsia's native/dataflou"
+}
