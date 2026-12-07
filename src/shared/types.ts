@@ -2638,7 +2638,7 @@ export interface ExposedApi {
   // Session I/O
   sessionSaveAs: (session: Session) => Promise<string | null> // returns filepath
   sessionSave: (session: Session, path: string) => Promise<boolean>
-  // No-dialog save to `<userData>/sessions/<name>.dflou.json`.
+  // No-dialog save to `<Sessions folder>/<name>.dcomp.json`.
   // Used by the Save-before-quit modal when no path is associated.
   sessionSaveToDefault: (session: Session) => Promise<string>
   sessionOpen: () => Promise<{ session: Session; path: string } | null>

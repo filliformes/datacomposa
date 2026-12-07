@@ -3,7 +3,7 @@
 // Stores the user's authored Instrument Templates + Parameter
 // Templates (the contents of the Pool drawer's "User" tab) on disk
 // at `<userData>/pool-library.json` so they survive session changes,
-// new-session, and even "Open Other .dflou file" flows.
+// new-session, and even "Open Other session file" flows.
 //
 // Lifecycle:
 //   - On every renderer change to `session.pool` (User entries), the

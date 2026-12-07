@@ -138,13 +138,13 @@ export default function App(): JSX.Element {
   const currentFilePathForTitle = useStore((s) => s.currentFilePath)
   useEffect(() => {
     // Prefer the human-typed session name; fall back to the
-    // filename basename (without `.dflou.json`) when the user
+    // filename basename (without `.dcomp.json` / `.dflou.json`) when the user
     // hasn't named it. Empty -> "Untitled".
     let sessionPart = (sessionNameForTitle || '').trim()
     if (!sessionPart && currentFilePathForTitle) {
       const parts = currentFilePathForTitle.split(/[\\/]/)
       sessionPart = (parts[parts.length - 1] || '').replace(
-        /\.dflou\.json$/i,
+        /\.(dcomp|dflou)\.json$/i,
         ''
       )
     }

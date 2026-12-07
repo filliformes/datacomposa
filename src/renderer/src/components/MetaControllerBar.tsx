@@ -6,7 +6,7 @@
 //
 // Toggled via the "Meta Controller" button in the preferences sub-toolbar
 // (TopBar.tsx). Pushes the rest of the app down by sitting in the
-// App's flex-column. State lives in the session so it persists with .dflou.json.
+// App's flex-column. State lives in the session so it persists with the session file.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'

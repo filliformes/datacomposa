@@ -1,7 +1,7 @@
 // Autosave + crash recovery.
 //
 // Every 60 seconds, if the session has changed since our last write, drop a
-// silent backup into `<userData>/autosave/<name>-<timestamp>.dflou.json`.
+// silent backup into `<userData>/autosave/<name>-<timestamp>.dcomp.json`.
 // Keep the last N=30 copies; older files are pruned on each save.
 //
 // Crash detection: a sentinel file `<userData>/.running` is created on
@@ -29,7 +29,7 @@ import {
 } from 'fs'
 import { join } from 'path'
 import type { AutosaveEntry, Session } from '@shared/types'
-import { atomicWriteFile } from './session'
+import { atomicWriteFile, SESSION_EXT, SESSION_EXT_RE } from './session'
 
 const AUTOSAVE_MAX_COPIES = 30
 const AUTOSAVE_INTERVAL_MS = 60_000
@@ -120,7 +120,7 @@ function flushAutosaveSync(): void {
   }
   if (json === lastWrittenJson) return
   const name = sanitizeFileName(currentSession.name || 'session')
-  const file = join(autosaveDir(), `${name}-${timestampForFilename()}.dflou.json`)
+  const file = join(autosaveDir(), `${name}-${timestampForFilename()}${SESSION_EXT}`)
   // Own tmp name so it can't interleave with an async tick still in
   // flight on the thread pool (which writes `${file}.tmp`).
   const tmp = `${file}.final.tmp`
@@ -178,7 +178,7 @@ async function tickAutosave(): Promise<void> {
     if (json === lastWrittenJson) return
     const name = sanitizeFileName(currentSession.name || 'session')
     const stamp = timestampForFilename()
-    const file = join(autosaveDir(), `${name}-${stamp}.dflou.json`)
+    const file = join(autosaveDir(), `${name}-${stamp}${SESSION_EXT}`)
     try {
       // Atomic write — same helper as session.ts. A crash mid-write
       // leaves only the .tmp; the autosave directory keeps the
@@ -238,12 +238,13 @@ export async function listAutosaves(): Promise<AutosaveEntry[]> {
     const names = await fs.readdir(dir)
     const out: AutosaveEntry[] = []
     for (const n of names) {
-      if (!n.endsWith('.dflou.json')) continue
+      // (.dflou.json : autosaves from before the rename, still listed and pruned)
+      if (!SESSION_EXT_RE.test(n)) continue
       const full = join(dir, n)
       try {
         const st = await fs.stat(full)
         // Strip trailing `-YYYYMMDD-HHMMSS` to recover the session name.
-        const base = n.replace(/\.dflou\.json$/, '')
+        const base = n.replace(SESSION_EXT_RE, '')
         const sessionName = base.replace(/-\d{8}-\d{6}$/, '')
         out.push({
           path: full,

@@ -456,7 +456,7 @@ A bottom drawer that streams OSC (incoming + outgoing) and MIDI traffic for debu
 
 ### Autosave + crash recovery
 
-- Silent snapshot every 60 s to `~/AppData/Roaming/dataFLOU/autosave/<name>-<timestamp>.dflou.json`.
+- Silent snapshot every 60 s to `~/AppData/Roaming/datacomposa/autosave/<name>-<timestamp>.dcomp.json`.
 - Keeps the most recent **30** copies.
 - **Atomic writes**: saves go through `<file>.tmp` then `fs.rename`, so a crash mid‑write can never corrupt the existing session file.
 - A `.running` sentinel detects unclean shutdowns; on next launch the app pops a **Restore from autosave?** modal.
@@ -497,7 +497,7 @@ Classic themes (Studio Dark, Warm Charcoal, Graphite, Paper Light, plus the orig
 
 ## Sessions
 
-Saved as plain JSON via the standard OS save dialog (suggested extension `.dflou.json`).
+Saved as plain JSON via the standard OS save dialog (suggested extension `.dcomp.json`; sessions saved before v0.7 as `.dflou.json` open the same way).
 
 Contents:
 

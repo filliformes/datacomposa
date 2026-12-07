@@ -1,11 +1,17 @@
-// Session file I/O. Plain JSON, .dflou.json extension.
+// Session file I/O. Plain JSON, .dcomp.json extension (since the rename to
+// datacomposa); sessions saved before it, .dflou.json, open the same way.
 
 import { app, dialog, BrowserWindow } from 'electron'
 import { promises as fs, existsSync } from 'fs'
 import { join } from 'path'
 import type { Session } from '@shared/types'
 
-const FILTERS = [{ name: 'dataFLOU Session', extensions: ['dflou.json', 'json'] }]
+/** What a session file is saved as. */
+export const SESSION_EXT = '.dcomp.json'
+/** A session file's name ending, new or from before the rename (.dflou.json). */
+export const SESSION_EXT_RE = /\.(dcomp|dflou)\.json$/i
+
+const FILTERS = [{ name: 'datacomposa Session', extensions: ['dcomp.json', 'dflou.json', 'json'] }]
 
 /**
  * Atomic save: write to `<path>.tmp`, fsync the file handle, then
@@ -61,7 +67,7 @@ export async function saveAs(
 ): Promise<string | null> {
   const result = await dialog.showSaveDialog(parent ?? undefined!, {
     title: 'Save Session',
-    defaultPath: `${session.name || 'session'}.dflou.json`,
+    defaultPath: `${session.name || 'session'}${SESSION_EXT}`,
     filters: FILTERS
   })
   if (result.canceled || !result.filePath) return null
@@ -107,7 +113,7 @@ function sessionsFolderPath(): string {
 
 /**
  * Save the session to the app's default Sessions directory
- * (`<Sessions folder>/<name>.dflou.json`, see sessionsFolderPath).
+ * (`<Sessions folder>/<name>.dcomp.json`, see sessionsFolderPath).
  * Used by the "Save before quitting?" flow when the user has
  * never run Save As — guarantees a file exists for the session,
  * named after the session's current name, without prompting for
@@ -140,10 +146,10 @@ export async function saveToDefault(session: Session): Promise<string> {
       .trim() || 'session'
   // If a file with that name already exists, append (1), (2), … so we
   // never silently overwrite a session the user might still want.
-  let candidate = join(dir, `${safe}.dflou.json`)
+  let candidate = join(dir, `${safe}${SESSION_EXT}`)
   let n = 1
   while (existsSync(candidate)) {
-    candidate = join(dir, `${safe} (${n}).dflou.json`)
+    candidate = join(dir, `${safe} (${n})${SESSION_EXT}`)
     n += 1
   }
   await atomicWriteJson(candidate, session)

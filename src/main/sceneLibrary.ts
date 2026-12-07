@@ -3,7 +3,7 @@
 // Saved scenes captured by the Pool's Capture popup (or "Save to
 // Pool" right-click on a scene in the palette) live in
 // `<userData>/scene-library.json`. They're independent of any
-// single .dflou.json session file: drag a saved scene from the Pool
+// single .dcomp.json session file: drag a saved scene from the Pool
 // into ANY open session, the loader copies the missing Instrument
 // Templates + Tracks into that session's Pool/sidebar and
 // reconstructs the Scene.
