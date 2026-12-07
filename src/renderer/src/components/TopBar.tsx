@@ -8,6 +8,7 @@ import { stopAllTransport } from './TransportBar'
 import { detectMidiConflicts } from '../hooks/midiConflicts'
 import type { OscForwardTarget } from '@shared/types'
 import { undo, redo } from '../undo'
+import { setGlassEnabled, useGlassEnabled } from '../glass'
 
 // Theme picker options. Order = order shown in the dropdown. New themes first.
 const THEMES: { id: ThemeName; label: string }[] = [
@@ -133,7 +134,7 @@ export default function TopBar(): JSX.Element {
 
   return (
     <>
-    <div className={`relative flex items-center gap-2 px-2 py-2 bg-panel ${prefsOpen ? '' : 'border-b border-border'}`}>
+    <div className={`topbar relative flex items-center gap-2 px-2 py-2 bg-panel ${prefsOpen ? '' : 'border-b border-border'}`}>
       {/* Show-mode banner — absolute so it doesn't shift the flex layout,
           centered both axes inside the toolbar band. Only rendered in
           show mode; the CSS `show-badge` class handles colors + pulse. */}
@@ -146,8 +147,12 @@ export default function TopBar(): JSX.Element {
         </div>
       )}
       <div className="flex items-center gap-1.5">
+        {/* The wordmark, as Palinopsia's : mono capitals, spaced, with a
+            faint chromatic aberration (accent / accent2). Click it for the
+            Preferences bar. */}
         <button
-          className={`text-accent font-semibold tracking-tight px-1 rounded-sm hover:bg-panel2 transition-colors ${prefsOpen ? 'bg-panel2' : ''}`}
+          className={`no-sheen select-none font-mono text-[15px] font-semibold uppercase tracking-[0.2em] text-text px-1.5 py-0.5 rounded-sm hover:bg-panel2 transition-colors ${prefsOpen ? 'bg-panel2' : ''}`}
+          style={{ textShadow: '0.5px 0 rgb(var(--c-accent) / 0.5), -0.5px 0 rgb(var(--c-accent2) / 0.5)' }}
           onClick={() => setPrefsOpen((v) => !v)}
           title={prefsOpen ? 'Hide preferences' : 'Show preferences'}
           aria-expanded={prefsOpen}
@@ -331,6 +336,7 @@ export default function TopBar(): JSX.Element {
             </option>
           ))}
         </select>
+        <GlassToggle />
 
         <span className="h-5 w-px bg-border mx-1" />
 
@@ -1022,6 +1028,21 @@ function UndoRedoButtons(): JSX.Element {
         )}
       </button>
     </>
+  )
+}
+
+// Interface glass (glass.ts) : the sheen on buttons and panels and the lens on
+// a held slider. Per computer, not per session (like Palinopsia's).
+function GlassToggle(): JSX.Element {
+  const on = useGlassEnabled()
+  return (
+    <label
+      className="flex items-center gap-1.5 cursor-pointer select-none text-[12px]"
+      title="Interface glass: a light sheen on buttons and panels, and a glass lens on a slider while you hold it. Off = flat. Saved on this computer."
+    >
+      <input type="checkbox" checked={on} onChange={(e) => setGlassEnabled(e.target.checked)} />
+      <span className="label">Glass</span>
+    </label>
   )
 }
 

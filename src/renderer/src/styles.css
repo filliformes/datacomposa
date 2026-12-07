@@ -1164,3 +1164,156 @@ input[type='range'].live-overlay {
   filter: drop-shadow(0 0 3px rgb(var(--c-accent) / 0.6));
 }
 
+
+/* ======== The Palinopsia look (v0.7) ========
+   Ported from Palinopsia (styles.css "Slim sliders" and "Glass", glass.ts), the
+   sibling app this one now shares its look with. Change both together. */
+
+/* -------- Slim sliders --------
+   Every range in the app : a slim rounded line filled in the accent (accent2
+   while modulated), a soft pill for the thumb. The line is the thumb's own
+   border image, so it follows any value by itself (a modulator's, an undo's)
+   with no script. The track clips it one radius in from each end, and the
+   box's own background draws the round caps there. Held, glass.ts draws it all
+   over the slider, as a string (is-held hides this). glass.ts knows these
+   sizes : THUMB_W, THUMB_H, TRACK_INSET, LINE_REST. */
+input[type='range'] {
+  --q-h: 4px;
+  --q-r: 2px;
+  --q-w: 8px;
+  --q-th: 15px;
+  --q-fill: rgb(var(--c-accent));
+  --q-rest: rgb(var(--c-text) / 0.17);
+  --q-tick: rgb(var(--c-accent));
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  background:
+    radial-gradient(circle at 100% 50%, var(--q-fill) calc(var(--q-r) - 0.25px), transparent calc(var(--q-r) + 0.25px)) left center / var(--q-r) 100% no-repeat,
+    radial-gradient(circle at 0 50%, var(--q-rest) calc(var(--q-r) - 0.25px), transparent calc(var(--q-r) + 0.25px)) right center / var(--q-r) 100% no-repeat;
+  cursor: pointer;
+  outline: none;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  margin-inline: var(--q-r);
+  overflow: hidden;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--q-w);
+  height: var(--q-th);
+  border-radius: calc(var(--q-w) / 2);
+  background: var(--q-tick);
+  border-image: linear-gradient(90deg, var(--q-fill) 50%, var(--q-rest) 0) 0 1 / calc(50% - var(--q-h) / 2) 100vw / 0 100vw;
+}
+input[type='range']:hover {
+  --q-rest: rgb(var(--c-text) / 0.27);
+}
+input[type='range'].accent-accent2,
+input[type='range'].live-overlay {
+  --q-fill: rgb(var(--c-accent2));
+  --q-tick: rgb(var(--c-accent2));
+}
+input[type='range'].accent-muted {
+  --q-fill: rgb(var(--c-muted));
+  --q-tick: rgb(var(--c-muted));
+}
+input[type='range'].is-held {
+  background: none;
+}
+input[type='range'].is-held::-webkit-slider-thumb {
+  opacity: 0;
+}
+input[type='range']:focus-visible::-webkit-slider-thumb {
+  background: rgb(var(--c-text));
+}
+input[type='range']:disabled {
+  cursor: default;
+  --q-fill: rgb(var(--c-muted));
+  --q-tick: rgb(var(--c-muted));
+}
+
+/* -------- Glass sheen --------
+   Every button : a little liquid glass. A lit rim along the top, a sheen fading
+   down over the button's own color, a shade at its foot, a softer press. Nothing
+   behind them is sampled, so it costs nothing to draw. Only what looks like a
+   button : the button classes, a bordered or filled button, a dropdown, the
+   chips; list rows and bare icons keep their look. A ring (an active toggle, the
+   focus) stays : its shadows come first. A compact dropdown's chevron rides on
+   top as its own layer (--sheen-arrow). Plain with Glass off (Preferences);
+   .no-sheen opts out. */
+:root {
+  --sheen: linear-gradient(180deg, rgb(255 255 255 / 0.045) 0%, rgb(255 255 255 / 0.012) 50%, rgb(0 0 0 / 0.045) 100%);
+  --sheen-hover: linear-gradient(180deg, rgb(255 255 255 / 0.075) 0%, rgb(255 255 255 / 0.02) 50%, rgb(0 0 0 / 0.035) 100%);
+  --sheen-press: linear-gradient(180deg, rgb(0 0 0 / 0.07) 0%, rgb(255 255 255 / 0.02) 100%);
+  --sheen-rim: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(0 0 0 / 0.13), 0 1px 1px rgb(0 0 0 / 0.15);
+  --sheen-rim-press: inset 0 1px 2px rgb(0 0 0 / 0.22);
+}
+.select-compact {
+  --sheen-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+  --sheen-arrow-size: 8px 5px;
+  --sheen-arrow-pos: right 5px center;
+}
+html:not([data-glass='off']) :is(button:is(.btn, .btn-accent, .border, .input, [class^='bg-'], [class*=' bg-']), select, span:is([class*='cursor-grab'], [class*='cursor-pointer']).border, .chip):not([class*='bg-transparent'], .no-sheen, [role='option'], [role='menuitem']) {
+  background-image: var(--sheen-arrow, none), var(--sheen);
+  background-size: var(--sheen-arrow-size, auto), auto;
+  background-position: var(--sheen-arrow-pos, 0 0), 0 0;
+  background-repeat: no-repeat, no-repeat;
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--sheen-rim);
+}
+html:not([data-glass='off']) :is(button:is(.btn, .btn-accent, .border, .input, [class^='bg-'], [class*=' bg-']), select, span:is([class*='cursor-grab'], [class*='cursor-pointer']).border, .chip):not([class*='bg-transparent'], .no-sheen, [role='option'], [role='menuitem']):hover:not(:disabled) {
+  background-image: var(--sheen-arrow, none), var(--sheen-hover);
+}
+html:not([data-glass='off']) :is(button:is(.btn, .btn-accent, .border, .input, [class^='bg-'], [class*=' bg-']), select, span:is([class*='cursor-grab'], [class*='cursor-pointer']).border, .chip):not([class*='bg-transparent'], .no-sheen, [role='option'], [role='menuitem']):active:not(:disabled) {
+  background-image: var(--sheen-arrow, none), var(--sheen-press);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--sheen-rim-press);
+}
+/* The sections, a gentler glass than the buttons : a lit top edge, a glow that
+   fades within the first few lines whatever the panel's height, a soft lift.
+   Every rounded, bordered box in a panel color, and the long bars (the top bar,
+   the bottom bar) : their top edge only. .no-sheen opts out. */
+html:not([data-glass='off']) :is(div, section, aside).border:is(.rounded, .rounded-md, .rounded-lg, .rounded-xl):is([class^='bg-panel'], [class*=' bg-panel']):not(.no-sheen) {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.03) 0, rgb(255 255 255 / 0.01) 26px, rgb(255 255 255 / 0) 90px);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), inset 0 1px 0 rgb(255 255 255 / 0.055), 0 1px 3px rgb(0 0 0 / 0.2);
+}
+html:not([data-glass='off']) :is(header, .topbar, div.border-t.border-border:is(.bg-panel, .bg-panel2)):not(.no-sheen) {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.025) 0, rgb(255 255 255 / 0) 24px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.045);
+}
+
+/* -------- A held slider --------
+   Its thumb a clear lens, its line a string (glass.ts). */
+.glass-lens {
+  pointer-events: none;
+  position: fixed;
+  z-index: 400;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.36),
+    inset 0 1.5px 1px -1px rgb(255 255 255 / 0.7),
+    inset 0 -1px 1px -0.5px rgb(255 255 255 / 0.25),
+    0 2px 8px rgb(0 0 0 / 0.5);
+  animation: glass-lens-in 0.13s cubic-bezier(0.3, 1.4, 0.5, 1);
+  transition: opacity 0.1s ease;
+}
+.glass-lens.is-leaving {
+  opacity: 0;
+}
+@keyframes glass-lens-in {
+  from {
+    transform: scale(0.45);
+    opacity: 0.4;
+  }
+}
+.glass-string {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 399;
+  pointer-events: none;
+  overflow: visible;
+}

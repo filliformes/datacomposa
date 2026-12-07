@@ -24,6 +24,7 @@ import { Modal } from './components/Modal'
 import { initUndo, undo, redo } from './undo'
 import TransportBar, { stopAllTransport } from './components/TransportBar'
 import { GenerativePopoverHost } from './components/GenerativePopover'
+import { useSliderLens } from './glass'
 
 export default function App(): JSX.Element {
   const session = useStore((s) => s.session)
@@ -39,6 +40,9 @@ export default function App(): JSX.Element {
     document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
 
+  // A held slider's thumb turns into a glass lens and its line into a string
+  // (glass.ts, from Palinopsia).
+  useSliderLens()
 
   // Initialise the undo/redo subscriber exactly once. The module
   // watches `session` identity changes and captures pre-states into
