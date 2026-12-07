@@ -21,6 +21,9 @@ files:
   # package so the runtime can load the right binary for the current
   # OS + arch from `prebuilds/`.
   - node_modules/@julusian/midi/**/*
+  # The dataflou node (core 9.3) : the addon built per platform in CI
+  # (native/dataflou/README.md). Without it the Mesh tab says MISSING.
+  - native/dataflou/build/Release/dataflou.node
 asar: true
 # The app icon (build/icon.*, made from build/icon.svg by `npm run icons`).
 # Shipped into resources/ too, so the RUNNING window can show it
@@ -30,11 +33,15 @@ extraResources:
     to: icon.ico
   - from: build/icon.png
     to: icon.png
+  # dataflou's mesh visualizer page, served by the node on 127.0.0.1
+  - from: resources/dataflou-visualizer
+    to: dataflou-visualizer
 asarUnpack:
   # The native .node prebuilds must live OUTSIDE the asar archive so
   # `require('@julusian/midi')` can dlopen them at runtime. Anything
   # under `prebuilds/` stays uncompressed in the installer.
   - "node_modules/@julusian/midi/prebuilds/**/*"
+  - "native/dataflou/build/Release/*.node"
 win:
   icon: build/icon.ico
   target:

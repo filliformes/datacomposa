@@ -25,6 +25,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # native/dataflou : the dataflou node (core 9.3, vendored, no network beyond
+      # Electron's headers). A failure here only leaves the Mesh tab saying MISSING,
+      # never blocks a release (native/dataflou/README.md).
+      - name: Build dataflou addon
+        continue-on-error: true
+        shell: bash
+        working-directory: native/dataflou
+        run: |
+          npx --yes node-gyp@11 rebuild --target=$(node -p "require('electron/package.json').version") --dist-url=https://electronjs.org/headers --arch=x64
+          node -e "console.log(JSON.stringify(require('./build/Release/dataflou.node').version()))"
+
       - name: Build Windows targets
         run: npm run build:win
         env:
@@ -62,6 +73,25 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # native/dataflou : the dataflou node (core 9.3, vendored, no network beyond
+      # Electron's headers). A failure here only leaves the Mesh tab saying MISSING,
+      # never blocks a release (native/dataflou/README.md).
+      - name: Build dataflou addon
+        continue-on-error: true
+        shell: bash
+        working-directory: native/dataflou
+        run: |
+          # the app is universal : both architectures, joined, then signed ad hoc
+          V=$(node -p "require('electron/package.json').version")
+          npx --yes node-gyp@11 rebuild --target=$V --dist-url=https://electronjs.org/headers --arch=arm64
+          cp build/Release/dataflou.node "$RUNNER_TEMP/df-arm64.node"
+          npx --yes node-gyp@11 rebuild --target=$V --dist-url=https://electronjs.org/headers --arch=x64
+          lipo -create "$RUNNER_TEMP/df-arm64.node" build/Release/dataflou.node -output "$RUNNER_TEMP/df-universal.node"
+          cp "$RUNNER_TEMP/df-universal.node" build/Release/dataflou.node
+          codesign --force --sign - build/Release/dataflou.node
+          lipo -info build/Release/dataflou.node
+          node -e "console.log(JSON.stringify(require('./build/Release/dataflou.node').version()))"
 
       - name: Build macOS dmg
         run: npm run build:mac
@@ -101,6 +131,17 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # native/dataflou : the dataflou node (core 9.3, vendored, no network beyond
+      # Electron's headers). A failure here only leaves the Mesh tab saying MISSING,
+      # never blocks a release (native/dataflou/README.md).
+      - name: Build dataflou addon
+        continue-on-error: true
+        shell: bash
+        working-directory: native/dataflou
+        run: |
+          npx --yes node-gyp@11 rebuild --target=$(node -p "require('electron/package.json').version") --dist-url=https://electronjs.org/headers --arch=x64
+          node -e "console.log(JSON.stringify(require('./build/Release/dataflou.node').version()))"
 
       - name: Build Linux AppImage
         run: npm run build:linux

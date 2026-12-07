@@ -24,6 +24,7 @@ import { Modal } from './components/Modal'
 import { initUndo, undo, redo } from './undo'
 import TransportBar, { stopAllTransport } from './components/TransportBar'
 import { GenerativePopoverHost } from './components/GenerativePopover'
+import { initDataflou } from './dataflou'
 import { useSliderLens } from './glass'
 
 export default function App(): JSX.Element {
@@ -1112,25 +1113,10 @@ export default function App(): JSX.Element {
     }
   }, [])
 
-  // (v0.6.7) dataflou mesh → renderer-owned state: a mesh value riding a
-  // Meta knob goes through the same path as a MIDI CC (store + smoother,
-  // which sends the OSC); GO fires the armed cue like Space.
-  useEffect(() => {
-    const off = window.api?.onMeshAction?.((a) => {
-      const st = useStore.getState()
-      if (a.type === 'metaKnob') {
-        const knob = st.session.metaController.knobs[a.index]
-        if (!knob) return
-        st.setMetaKnobValueFromMidi(a.index, a.value)
-        setKnobTarget(a.index, a.value, knob.smoothMs)
-      } else if (a.type === 'go') {
-        if (st.armedSceneId) st.fireArmed()
-      }
-    })
-    return () => {
-      if (off) off()
-    }
-  }, [])
+  // (v0.7) the dataflou mesh node (core 9.3) : what the mesh plays here (Meta
+  // knobs through the store + smoother like a MIDI CC, GO, Stop, scenes) and the
+  // node's status for the dataflou section. See ./dataflou.ts.
+  useEffect(() => initDataflou(), [])
 
   // Pool library — User Instruments + Parameters persisted across
   // sessions. On mount we fetch the cache + merge any entries we

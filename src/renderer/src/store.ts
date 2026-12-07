@@ -96,6 +96,7 @@ import {
 // (v0.6.4) Valid transfer-curve values, for the scaling sanitizer.
 const TRANSFER_CURVE_SET = new Set<string>(TRANSFER_CURVES.map((c) => c.value))
 import { checkSessionIntegrity } from './hooks/sessionIntegrity'
+import { cleanSessionWires, type DfSessionWire } from '@shared/dataflou'
 import { dumpScopePrefs, loadScopePrefs, pruneScopePrefs } from './scopePrefs'
 
 // ---- Clip templates: persisted in localStorage so they survive app restarts.
@@ -713,6 +714,8 @@ interface Actions {
   // (v0.6.6) Device subscriptions — main picks the list up with the
   // session push and (un)subscribes accordingly.
   addOscSubscription: (init: Omit<OscSubscription, 'id'>) => string
+  // (v0.7) the dataflou wires saved with this session (the dataflou section)
+  setSessionDfWires: (list: DfSessionWire[]) => void
   updateOscSubscription: (id: string, fields: Partial<OscSubscription>) => void
   removeOscSubscription: (id: string) => void
   setMidiInputName: (name: string | null) => void
@@ -1892,6 +1895,8 @@ export const useStore = create<State>((set, get) => ({
       window.api?.networkSetForwardTargets?.(next)
       return { session: { ...st.session, forwardTargets: next } }
     }),
+  setSessionDfWires: (list) =>
+    set((st) => ({ session: { ...st.session, dataflouWires: cleanSessionWires(list) } })),
   addOscSubscription: (init) => {
     const id = `sub_${Math.random().toString(36).slice(2, 10)}`
     set((st) => ({
@@ -6419,6 +6424,8 @@ function propagateDefaults(s: Session): Session {
     // crash the main-process listener.
     forwardTargets: sanitizeForwardTargets(s.forwardTargets),
     oscSubscriptions: sanitizeOscSubscriptions(s.oscSubscriptions),
+    // (v0.7) dataflou wires saved with the session : well formed, at most 128
+    dataflouWires: cleanSessionWires(s.dataflouWires),
     // Generative Scene Sequencer (v0.5.10). Sanitize every field
     // independently so a hand-edited or partially-malformed session
     // can't introduce NaN ranges, out-of-bounds affinity, or

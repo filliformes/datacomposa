@@ -4,7 +4,6 @@ import type {
   EngineState,
   ExposedApi,
   InstrumentTemplate,
-  MeshAction,
   MidiErrorEvent,
   MidiSendEvent,
   NetworkListenerStatus,
@@ -14,6 +13,13 @@ import type {
   SavedScene,
   Session
 } from '@shared/types'
+
+// Subscribe to a main → renderer channel; returns the unsubscribe.
+function on<T>(channel: string, cb: (v: T) => void): () => void {
+  const h = (_e: Electron.IpcRendererEvent, v: T): void => cb(v)
+  ipcRenderer.on(channel, h)
+  return () => ipcRenderer.off(channel, h)
+}
 
 const api: ExposedApi = {
   triggerCell: (sceneId, trackId) => ipcRenderer.invoke('engine:triggerCell', sceneId, trackId),
@@ -102,17 +108,24 @@ const api: ExposedApi = {
   oscSubsGetStatus: () => ipcRenderer.invoke('oscSubs:getStatus'),
   oscSubsProbe: (opts) => ipcRenderer.invoke('oscSubs:probe', opts),
   oscSubsResubscribe: (id) => ipcRenderer.invoke('oscSubs:resubscribe', id),
-  meshGetSnapshot: () => ipcRenderer.invoke('mesh:getSnapshot'),
-  meshSetConfig: (patch) => ipcRenderer.invoke('mesh:setConfig', patch),
-  meshSubscribe: (destSku, destPath, sourceSku, sourcePath, subscribe) =>
-    ipcRenderer.invoke('mesh:subscribe', destSku, destPath, sourceSku, sourcePath, subscribe),
-  meshSetValue: (sku, path, value) => ipcRenderer.invoke('mesh:setValue', sku, path, value),
-  meshFlush: (sku) => ipcRenderer.invoke('mesh:flush', sku),
-  onMeshAction: (cb) => {
-    const h = (_e: Electron.IpcRendererEvent, a: MeshAction): void => cb(a)
-    ipcRenderer.on('mesh:action', h)
-    return () => ipcRenderer.off('mesh:action', h)
-  },
+  // (v0.7) the dataflou mesh node (src/main/dataflou9)
+  dataflouConfigure: (patch) => ipcRenderer.invoke('dataflou:configure', patch),
+  dataflouStatus: () => ipcRenderer.invoke('dataflou:status'),
+  onDataflouStatus: (cb) => on('dataflou:status', cb),
+  onDataflouIn: (cb) => on('dataflou:in', cb),
+  onDataflouScene: (cb) => on('dataflou:scene', cb),
+  onDataflouLocate: (cb) => on('dataflou:locate', cb),
+  onDataflouSessionWires: (cb) => on('dataflou:sessionWires', cb),
+  dataflouVisualizer: (open) => ipcRenderer.invoke('dataflou:visualizer', open),
+  dataflouBind: (a) => ipcRenderer.invoke('dataflou:bind', a),
+  dataflouWireScope: (a) => ipcRenderer.invoke('dataflou:wireScope', a),
+  dataflouWireOpt: (a) => ipcRenderer.invoke('dataflou:wireOpt', a),
+  dataflouIo: () => ipcRenderer.invoke('dataflou:io'),
+  dataflouWatch: (list) => ipcRenderer.send('dataflou:watch', list),
+  dataflouForget: (sku) => ipcRenderer.invoke('dataflou:forget', sku),
+  dataflouLocate: (a) => ipcRenderer.invoke('dataflou:locate', a),
+  dataflouIdentify: () => ipcRenderer.send('dataflou:identify'),
+  dataflouHalt: (on) => ipcRenderer.send('dataflou:halt', on),
   // v0.5.10 -- package version (sourced from package.json via
   // Electron's app.getVersion()). Renderer reads this once on mount
   // to populate the window title.

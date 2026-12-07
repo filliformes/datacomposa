@@ -8,7 +8,7 @@
 
 Since **v0.6** datacomposa is also a **live‑hardware performance instrument**: a physical sensor (a 9‑axis IMU, a Trill bar, any OSC controller) can be conditioned, scaled, and either streamed straight to your DAW (**Direct Output**), used to fire scenes and MIDI on gesture **States** and ordered **Pose Sequences** (move through poses A→B→C, each firing its own note), or **recorded as looping automation** you play back per scene (**Motion Loop**) — with hands‑free record from a footswitch or the controller's own button. A dedicated **Signals** view (press **S**) is mission control for every gesture trigger across the session, with a companion recorder that captures a whole pose phrase hands‑free.
 
-Since **v0.6.7** dataFLOU is also a **node of the dataflou mesh** — Alex Burton's network where sensors, synths and apps (ESP32, Teensy, desktop, Max) find each other and share typed parameters with no central server. Switch it on in **Pool → Mesh**: other nodes see your Parameters, scenes, transport and Meta knobs, and any of their sources can drive a Meta knob or fire a scene.
+datacomposa is also a **node of the dataflou mesh** (core 9.3, since v0.7) — Alex Burton's network where Palinopsia, the Dataflou app, Max, sensors and synths find each other and share typed parameters with no central server. Switch it on in **Pool → Mesh**, choose what it publishes (Transport, Meta knobs, Scenes, Instruments), and wire any other node's values to a Meta knob, GO, Stop or a scene.
 
 ![datacomposa - Edit view](docs/images/dataFLOU_Compositor_EditMode.png)
 
@@ -258,8 +258,10 @@ The listener stays closed by default so the app doesn't fight other tools for po
 
 ### dataflou mesh (Pool · Mesh tab)
 
+datacomposa is a node of the **dataflou mesh** (core **9.3**, protocol 4), the decentralized parameter network of Alex Burton's [dataflou](https://data.artificiel.org/flou/): every node (Palinopsia, the Dataflou app, Max, an ESP32 or Teensy sensor, `dataflou-node`) finds the others, declares typed parameters, and wires them together with no server. Since v0.7 the node is dataflou's own core (`native/dataflou`, a native module shared with Palinopsia), so it speaks with every 9.x node; an older node (8.x, 9.0) is shown by name as refused.
 
 - **Switch it on** in Pool → **Mesh** (off by default; Windows may ask once to allow the app on the network). Set the node's **name** and **universe** (only nodes in the same universe see each other). The identity is kept per machine.
+- **Publish** chooses what the mesh sees, group by group or one parameter at a time; by default **Transport + Meta knobs**:
   - **Transport** : `transport/go` and `transport/stop` (triggers), `transport/playing`, `transport/scene`, `transport/bpm`;
   - **Meta knobs** : `meta/A1 … D8`, 0..1, which the mesh can read and play;
   - **Scenes** : `scenes/<scene>`, one trigger each (fire it to play that scene);

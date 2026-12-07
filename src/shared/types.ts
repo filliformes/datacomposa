@@ -1,5 +1,7 @@
 // Shared types used by main, preload, and renderer.
 
+import type { DfConfig, DfIo, DfSessionWire, DfStatus, DfValue, DfWireOpt } from './dataflou'
+
 export type LfoShape = 'sine' | 'triangle' | 'sawtooth' | 'square' | 'rndStep' | 'rndSmooth' | 'spastic'
 // NextMode — the "follow action" executed when a scene's duration ends
 // AND the per-scene play counter has reached `multiplicator`.
@@ -2118,6 +2120,10 @@ export interface Session {
   forwardTargets?: OscForwardTarget[]
   // (v0.6.6) Device subscriptions sent on load (Pandore IMU, …).
   oscSubscriptions?: OscSubscription[]
+  // (v0.7) dataflou mesh wires saved with this session (the dataflou section's
+  // SESSION wires) : played while the session is open, in the universe each was
+  // made in. See src/shared/dataflou.ts (DfSessionWire).
+  dataflouWires?: DfSessionWire[]
   // Persisted GUI layout — captures Ctrl+wheel zoom, row height,
   // column widths, drawer heights, and collapse flags so a saved
   // session re-opens at exactly the size + shape the user left it.
@@ -2534,69 +2540,8 @@ export interface OscSubsProbeResult {
   error?: string
 }
 
-// ---- dataflou mesh (v0.6.7) ---------------------------------------------
-// dataFLOU_compositor as a node of the dataflou mesh (124_dataflou,
-// protocol v2). Identity + switch are per machine (userData), not per
-// session — a node's SKU must stay stable across sessions.
-export interface MeshConfig {
-  enabled: boolean
-  label: string // node label on the mesh (≤ 32 chars)
-  universe: string // only nodes in the same universe see each other
-}
-
-export interface MeshSubView {
-  sku: string
-  path: string
-  label: string // source node label ('' when unknown)
-}
-
-export interface MeshParamView {
-  path: string
-  name: string
-  label: string
-  depth: number
-  group: boolean
-  type: string // bool | number | string | v2 | v3 | v4 | blob | colour
-  flow: 'source' | 'destination' | 'bidir'
-  access: 'read' | 'write' | 'readwrite'
-  min: number
-  max: number
-  unit: string
-  value: string // formatted for display
-  subs: MeshSubView[]
-}
-
-export interface MeshNodeView {
-  sku: string
-  label: string
-  product: string
-  version: number
-  online: boolean
-  isLocal: boolean
-  connected: boolean
-  address: string
-  params: MeshParamView[]
-}
-
-export interface MeshSnapshot {
-  config: MeshConfig
-  running: boolean
-  sku: string
-  port: number
-  error: string | null
-  // Session entries that didn't fit the library's fixed tree size
-  // (DATAFLOU_MAX_PARAM_NODES / MAX_CHILDREN) and so aren't published.
-  dropped: number
-  streamTargets: number
-  inbound: number
-  nodes: MeshNodeView[] // self first, then peers
-  log: string[]
-}
-
-// Mesh → renderer actions that live in renderer state.
-export type MeshAction =
-  | { type: 'metaKnob'; index: number; value: number }
-  | { type: 'go' }
+/** One thing the mesh played here (main → renderer, batched per frame). */
+export type DataflouIn = { path: string; value: DfValue } | { path: string; fire: number } | { path: string; dest: string; live: number }
 
 // Window.api signature — consumed by renderer.
 // MIDI INPUT (learn, triggers, Meta knobs) is Web MIDI in the renderer;
@@ -2759,22 +2704,28 @@ export interface ExposedApi {
     replyPort: number
   }) => Promise<OscSubsProbeResult>
   oscSubsResubscribe: (id: string) => Promise<void>
-  // (v0.6.7) dataflou mesh node.
-  meshGetSnapshot: () => Promise<MeshSnapshot>
-  meshSetConfig: (patch: Partial<MeshConfig>) => Promise<MeshSnapshot>
-  // Bind destSku/destPath ← sourceSku/sourcePath (any node; SUBREQ when
-  // the destination is remote). Returns an error string or null.
-  meshSubscribe: (
-    destSku: string,
-    destPath: string,
-    sourceSku: string,
-    sourcePath: string,
-    subscribe: boolean
-  ) => Promise<string | null>
-  // SETVAL; `value` is parsed against the target param's type.
-  meshSetValue: (sku: string, path: string, value: string) => Promise<string | null>
-  meshFlush: (sku: string) => Promise<void>
-  onMeshAction: (cb: (a: MeshAction) => void) => () => void
+  // (v0.7) the dataflou mesh node (core 9.3) : the dataflou section (Pool > Mesh)
+  dataflouConfigure: (patch: Partial<DfConfig>) => Promise<DfStatus>
+  dataflouStatus: () => Promise<DfStatus>
+  onDataflouStatus: (cb: (s: DfStatus) => void) => () => void
+  // what the mesh plays here, once a frame : values, triggers (times), how a
+  // destination stands
+  onDataflouIn: (cb: (batch: DataflouIn[]) => void) => () => void
+  // a mesh scene recalled (the section's "mesh scenes recall ours" is on)
+  onDataflouScene: (cb: (slot: number) => void) => () => void
+  onDataflouLocate: (cb: (l: { path: string; on: boolean }) => void) => () => void
+  // the session's wires as main changed them (unwired or reshaped on the mesh)
+  onDataflouSessionWires: (cb: (list: DfSessionWire[]) => void) => () => void
+  dataflouVisualizer: (open?: boolean) => Promise<{ ok: boolean; error?: string }>
+  dataflouBind: (a: { destSku: string; destPath: string; srcSku: string; srcPath: string; on: boolean; scope?: 'computer' | 'session' }) => Promise<boolean>
+  dataflouWireScope: (a: { dest: string; sku: string; path: string; to: 'computer' | 'session' | null }) => Promise<boolean>
+  dataflouWireOpt: (a: { dest: string; sku: string; path: string; opt: DfWireOpt | null }) => Promise<boolean>
+  dataflouIo: () => Promise<DfIo[]>
+  dataflouWatch: (list: Array<{ sku: string; path: string }>) => void
+  dataflouForget: (sku: string) => Promise<boolean>
+  dataflouLocate: (a: { sku: string; path: string }) => Promise<boolean>
+  dataflouIdentify: () => void
+  dataflouHalt: (on: boolean) => void
   // v0.5.10 -- package version string (e.g. "0.5.10"). Resolves
   // to the value Electron's `app.getVersion()` returns, which is
   // sourced from package.json at app start. Renderer reads this

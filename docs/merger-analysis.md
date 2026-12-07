@@ -1,5 +1,11 @@
 # dataFLOU compositor ↔ dataFLOU library — merger analysis
 
+> **Superseded for the mesh (2026-11-28):** the compositor joined the mesh
+> through a TypeScript port in v0.6.7, now obsolete against core 9.x; the
+> current plan is [`mesh-core9-plan.md`](mesh-core9-plan.md) (a native
+> addon over the library's C API). The vocabulary and background below
+> still hold.
+
 Working notes on what the two codebases are, what's missing on each side,
 and the merger paths that look viable. Written after the compositor's
 v0.4.0 ship (Pool / Instruments + Parameters / Timeline) so it has the

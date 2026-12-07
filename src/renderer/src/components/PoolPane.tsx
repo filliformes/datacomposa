@@ -17,7 +17,7 @@ import { createPortal } from 'react-dom'
 import { useStore } from '../store'
 import { ConnectionHealthPanel } from './ConnectionHealth'
 import { OscSubscriptionsPanel } from './OscSubscriptionsPanel'
-import { MeshPanel } from './MeshPanel'
+import { DataflouSection } from './DataflouSection'
 import type {
   DiscoveredOscDevice,
   ForwardDiagEntry,
@@ -355,7 +355,7 @@ export default function PoolPane({
         {tab === 'network' ? (
           <NetworkTab devices={networkDevices} />
         ) : tab === 'mesh' ? (
-          <MeshPanel />
+          <DataflouSection />
         ) : tab === 'scenes' ? (
           <ScenesTab
             scenes={sceneLibrary}
