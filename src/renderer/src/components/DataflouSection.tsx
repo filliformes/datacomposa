@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'
 import {
   applyDataflou, dataflouBind, dataflouWireScope, openDataflouVisualizer, publishableParked, publishParked, setDfNewWireScope, toggleDfWatch,
-  useDataflouStatus, useDfNewWireScope, useDfNotice, useDfWatches, wireToFreeMeta, dfNotify
+  useDataflouStatus, useDfNewWireScope, useDfNotice, useDfWatches, wireToFreeMeta, dfNotify, learnToFreeMeta, useMeshLearning
 } from '../dataflou'
 import { BoundedNumberInput } from './BoundedNumberInput'
 import { DataflouPublish } from './DataflouPublish'
@@ -231,6 +231,7 @@ export function DataflouSection(): JSX.Element {
                 connections <span className="font-normal normal-case text-muted">({connections.length})</span>
               </span>
               <div className="flex-1" />
+              <LearnButton />
               <NewWiresScope />
             </div>
             {connections.length === 0 && <span className="font-mono text-[9px] text-muted">nothing wired yet : open a node above to wire it to datacomposa</span>}
@@ -702,6 +703,21 @@ function ScopeChip({ scope, onClick }: { scope: 'computer' | 'session'; onClick:
       }
     >
       {scope === 'session' ? 'SESSION' : 'PC'}
+    </button>
+  )
+}
+
+/** Learn from the mesh : move a control on any node, it is wired to the first free
+ *  Meta knob (Palinopsia's learn). Click again to stop. */
+function LearnButton(): JSX.Element {
+  const learning = useMeshLearning() === 'meta'
+  return (
+    <button
+      onClick={() => void learnToFreeMeta()}
+      className={`no-sheen shrink-0 rounded px-1 font-mono text-[9px] ${learning ? 'animate-pulse bg-accent/20 text-accent ring-1 ring-accent' : 'text-muted hover:text-text'}`}
+      title={learning ? 'Learning : move a control on any node of the mesh (click to stop)' : 'Learn from the mesh : move a control on any node, it is wired to the first free Meta knob (named after it)'}
+    >
+      {learning ? 'move something…' : 'learn → Meta knob'}
     </button>
   )
 }

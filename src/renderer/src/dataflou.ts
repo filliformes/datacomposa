@@ -260,6 +260,71 @@ export async function wireToFreeMeta(src: { sku: string; path: string; label?: s
   return k
 }
 
+// ── learn from the mesh (Palinopsia's) : every remote value streams for a moment; the
+// one that moves the most (a quarter of its range at least) is the answer ──
+let learnOn: (() => void) | null = null
+const learnListeners = new Set<() => void>()
+let learnWhat = '' // which control is learning, '' : none
+const setLearn = (w: string): void => {
+  learnWhat = w
+  learnListeners.forEach((l) => l())
+}
+export function useMeshLearning(): string {
+  return useSyncExternalStore(
+    (cb) => {
+      learnListeners.add(cb)
+      return () => learnListeners.delete(cb)
+    },
+    () => learnWhat
+  )
+}
+
+/** Listen for the mesh value that moves (`who` : what is asking, for its button).
+ *  Asked again by the same, or by another learn : stops. */
+export async function learnFromMesh(who: string): Promise<{ sku: string; path: string; label: string; node: string } | null> {
+  if (learnOn) {
+    const same = learnWhat === who
+    learnOn()
+    if (same) return null
+  }
+  if (!status.running) {
+    dfNotify('Join the dataflou mesh first', true)
+    return null
+  }
+  setLearn(who)
+  await window.api.dataflouLearn('start')
+  return new Promise((resolve) => {
+    let done = false
+    const t0 = performance.now()
+    const finish = (r: { sku: string; path: string; label: string; node: string } | null): void => {
+      if (done) return
+      done = true
+      window.clearInterval(iv)
+      learnOn = null
+      setLearn('')
+      void window.api.dataflouLearn('stop')
+      resolve(r)
+    }
+    learnOn = () => finish(null)
+    const iv = window.setInterval(() => {
+      if (performance.now() - t0 > 20_000) {
+        dfNotify('Nothing moved on the mesh : learn stopped', true)
+        finish(null)
+        return
+      }
+      void window.api.dataflouLearn('peek').then((r) => {
+        if (r) finish(r)
+      })
+    }, 150)
+  })
+}
+
+/** Learn a mesh control onto the first free Meta knob. */
+export async function learnToFreeMeta(): Promise<void> {
+  const r = await learnFromMesh('meta')
+  if (r) await wireToFreeMeta({ sku: r.sku, path: r.path, label: r.label })
+}
+
 // ── watched outside values (◉ in the node list) : kept on this computer, per
 // universe, sent to main whenever they change and when the node starts ──
 type Watch = { sku: string; path: string }

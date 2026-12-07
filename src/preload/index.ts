@@ -126,6 +126,7 @@ const api: ExposedApi = {
   dataflouLocate: (a) => ipcRenderer.invoke('dataflou:locate', a),
   dataflouIdentify: () => ipcRenderer.send('dataflou:identify'),
   dataflouHalt: (on) => ipcRenderer.send('dataflou:halt', on),
+  dataflouLearn: (op) => ipcRenderer.invoke('dataflou:learn', op),
   // v0.5.10 -- package version (sourced from package.json via
   // Electron's app.getVersion()). Renderer reads this once on mount
   // to populate the window title.

@@ -2726,6 +2726,8 @@ export interface ExposedApi {
   dataflouLocate: (a: { sku: string; path: string }) => Promise<boolean>
   dataflouIdentify: () => void
   dataflouHalt: (on: boolean) => void
+  // learn from the mesh : start, peek (the value that moved the most, or null), stop
+  dataflouLearn: (op: 'start' | 'peek' | 'stop') => Promise<{ sku: string; path: string; label: string; node: string; span: number } | null>
   // v0.5.10 -- package version string (e.g. "0.5.10"). Resolves
   // to the value Electron's `app.getVersion()` returns, which is
   // sourced from package.json at app start. Renderer reads this
