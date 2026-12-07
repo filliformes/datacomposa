@@ -13,7 +13,10 @@ jobs:
   # Windows build — NSIS installer + portable single-file .exe.
   windows:
     name: Windows (NSIS + portable)
-    runs-on: windows-latest
+    # Pinned to windows-2022 (VS 2022), as Palinopsia's : windows-latest is now the
+    # windows-2025 image with Visual Studio 18, which node-gyp 11 does not find (the
+    # dataflou addon did not build for v0.7.0's first run). Revisit when node-gyp does.
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
 
@@ -26,10 +29,9 @@ jobs:
         run: npm ci
 
       # native/dataflou : the dataflou node (core 9.3, vendored, no network beyond
-      # Electron's headers). A failure here only leaves the Mesh tab saying MISSING,
-      # never blocks a release (native/dataflou/README.md).
+      # Electron's headers; native/dataflou/README.md). A failure here fails the build :
+      # an installer without the node would say MISSING in its Mesh tab.
       - name: Build dataflou addon
-        continue-on-error: true
         shell: bash
         working-directory: native/dataflou
         run: |
@@ -75,10 +77,9 @@ jobs:
         run: npm ci
 
       # native/dataflou : the dataflou node (core 9.3, vendored, no network beyond
-      # Electron's headers). A failure here only leaves the Mesh tab saying MISSING,
-      # never blocks a release (native/dataflou/README.md).
+      # Electron's headers; native/dataflou/README.md). A failure here fails the build :
+      # an installer without the node would say MISSING in its Mesh tab.
       - name: Build dataflou addon
-        continue-on-error: true
         shell: bash
         working-directory: native/dataflou
         run: |
@@ -133,10 +134,9 @@ jobs:
         run: npm ci
 
       # native/dataflou : the dataflou node (core 9.3, vendored, no network beyond
-      # Electron's headers). A failure here only leaves the Mesh tab saying MISSING,
-      # never blocks a release (native/dataflou/README.md).
+      # Electron's headers; native/dataflou/README.md). A failure here fails the build :
+      # an installer without the node would say MISSING in its Mesh tab.
       - name: Build dataflou addon
-        continue-on-error: true
         shell: bash
         working-directory: native/dataflou
         run: |
