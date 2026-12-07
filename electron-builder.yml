@@ -22,12 +22,21 @@ files:
   # OS + arch from `prebuilds/`.
   - node_modules/@julusian/midi/**/*
 asar: true
+# The app icon (build/icon.*, made from build/icon.svg by `npm run icons`).
+# Shipped into resources/ too, so the RUNNING window can show it
+# (windowIcon() in main): the exe's own icon only covers its shortcut.
+extraResources:
+  - from: build/icon.ico
+    to: icon.ico
+  - from: build/icon.png
+    to: icon.png
 asarUnpack:
   # The native .node prebuilds must live OUTSIDE the asar archive so
   # `require('@julusian/midi')` can dlopen them at runtime. Anything
   # under `prebuilds/` stays uncompressed in the installer.
   - "node_modules/@julusian/midi/prebuilds/**/*"
 win:
+  icon: build/icon.ico
   target:
     - target: nsis
       arch:
@@ -44,6 +53,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   deleteAppDataOnUninstall: false
 mac:
+  icon: build/icon.icns
   target:
     - target: dmg
       arch:
@@ -51,6 +61,7 @@ mac:
   artifactName: ${productName}-${version}-mac-${arch}.${ext}
   category: public.app-category.music
 linux:
+  icon: build/icon.png
   # AppImage: a single portable executable that runs on any x64 Linux
   # distro with no install step — ideal for the Pandore / LattePanda Mu
   # (Intel x86-64). `@julusian/midi` and @serialport ship linux-x64

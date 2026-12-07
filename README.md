@@ -1,3 +1,4 @@
+<img src="build/icon.png" width="96" alt="datacomposa icon">
 
 # datacomposa
 
@@ -169,6 +170,7 @@ npm run dev          # launch in dev mode with hot reload
 
 ### Build a Windows installer
 
+The app icon is `build/icon.svg` (the "Grille": the scene grid, one rising phrase, the playing scene outlined). After changing it, run `npm run icons` to remake `build/icon.png`, `icon.ico` and `icon.icns`.
 
 ```bash
 npm run build:win

@@ -14,6 +14,7 @@ import {
   type MenuItemConstructorOptions
 } from 'electron'
 import { join } from 'path'
+import { existsSync } from 'fs'
 import type {
   EngineState,
   MeshConfig,
@@ -34,6 +35,14 @@ import { SceneLibrary } from './sceneLibrary'
 import { PoolLibrary } from './poolLibrary'
 
 let mainWindow: BrowserWindow | null = null
+
+// The window's own icon (taskbar button, Alt+Tab, Linux dock): build/icon.* in
+// development, resources/icon.* once packaged (electron-builder extraResources).
+function windowIcon(): string | undefined {
+  const base = app.isPackaged ? process.resourcesPath : join(app.getAppPath(), 'build')
+  const p = join(base, process.platform === 'win32' ? 'icon.ico' : 'icon.png')
+  return existsSync(p) ? p : undefined
+}
 
 // Safe IPC push to the renderer. `mainWindow?.` only guards NULL — but
 // between the window's webContents being torn down and the 'closed'
@@ -231,6 +240,7 @@ function createWindow(): void {
   // window chrome.
   const appVersion = app.getVersion()
   mainWindow = new BrowserWindow({
+    icon: windowIcon(),
     width: 1400,
     height: 900,
     minWidth: 1024,

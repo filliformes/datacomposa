@@ -12,7 +12,8 @@
     "build:linux": "electron-vite build && electron-builder --linux --publish never",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "start": "electron-vite preview",
-    "test:mesh": "node test/mesh/run.mjs"
+    "test:mesh": "node test/mesh/run.mjs",
+    "icons": "electron build/make-icons.cjs"
   },
   "dependencies": {
     "@julusian/midi": "^3.6.1",
