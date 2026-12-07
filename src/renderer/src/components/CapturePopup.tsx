@@ -117,7 +117,7 @@ function CapturePopupBody({ onClose }: { onClose: () => void }): JSX.Element {
   // (v0.5.12) Filter loopback sources OUT of the Capture device
   // list entirely. Capture is for snapshotting an external sender
   // (a hardware controller, TouchOSC tablet, etc.) into a Pool
-  // Instrument; dataFLOU's own scene-to-loopback-bus emissions are
+  // Instrument; datacomposa's own scene-to-loopback-bus emissions are
   // not a capture source. Worse: loopback packets carry the cell's
   // own value as args[0] (e.g. "compositor" prefix on OCTOCOSME
   // cells), which made the Capture display appear to alternate
@@ -125,7 +125,7 @@ function CapturePopupBody({ onClose }: { onClose: () => void }): JSX.Element {
   // on which source pumped a packet most recently — confusing
   // visual flicker. Hide loopback at the source: the per-row
   // chips, the dropdown options, and the auto-pick all consume
-  // this filtered list. (v0.6.6) Keyed on `isSelf` (dataFLOU's own
+  // this filtered list. (v0.6.6) Keyed on `isSelf` (datacomposa's own
   // send ports), not the loopback IP — a real sender on this machine,
   // like the Pandore daemon on 127.0.0.1, must stay capturable.
   const networkDevicesRaw = useStore((s) => s.networkDevices)

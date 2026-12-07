@@ -94,7 +94,13 @@ function sessionsFolderPath(): string {
   if (app.isPackaged) {
     const portableDir = process.env.PORTABLE_EXECUTABLE_DIR
     if (portableDir) return join(portableDir, 'Sessions')
-    return join(app.getPath('documents'), 'dataFLOU', 'Sessions')
+    // `Documents/datacomposa/Sessions`; a library made before the rename
+    // (`Documents/dataFLOU/Sessions`) stays where it is and keeps being used.
+    const docs = app.getPath('documents')
+    const current = join(docs, 'datacomposa', 'Sessions')
+    const before = join(docs, 'dataFLOU', 'Sessions')
+    if (!existsSync(current) && existsSync(before)) return before
+    return current
   }
   return join(process.cwd(), 'Sessions')
 }

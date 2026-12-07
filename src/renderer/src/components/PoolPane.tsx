@@ -1194,7 +1194,7 @@ function hwDiagFor(
 // v0.5.10 -- HW Mode Suppress diagnostic panel.
 //
 // THE PROBLEM IT DIAGNOSES:
-//   When a HW Mode controller (e.g. OCTOCOSME) sends OSC to dataFLOU's
+//   When a HW Mode controller (e.g. OCTOCOSME) sends OSC to datacomposa's
 //   listener AND any Forward target is enabled, every packet should
 //   be suppressed from the byte-forward path -- HW Mode emits a clean
 //   single value via the normal cell-emit path, and re-forwarding the
@@ -1597,9 +1597,9 @@ function NetworkDeviceRow({
         >
           {device.id}
         </span>
-        {/* (v0.5.12) Self-loopback tag — dataFLOU's own scene-to-
+        {/* (v0.5.12) Self-loopback tag — datacomposa's own scene-to-
             listener-bus emissions (isSelf: a local address + one of
-            dataFLOU's send ports), not a real device. De-emphasized so
+            datacomposa's send ports), not a real device. De-emphasized so
             the user doesn't pick them by mistake. A real sender on this
             machine (Pandore daemon) gets the plain "this machine" tag. */}
         {device.isLoopback && !device.isSelf && (
@@ -1617,7 +1617,7 @@ function NetworkDeviceRow({
               color: 'rgb(var(--c-muted))',
               border: '1px solid rgb(var(--c-border, 60 60 60) / 0.6)'
             }}
-            title="dataFLOU's own emissions echoing back (a scene sending to 127.0.0.1 on the listener port). Not a device — not bindable to Hardware Mode."
+            title="datacomposa's own emissions echoing back (a scene sending to 127.0.0.1 on the listener port). Not a device — not bindable to Hardware Mode."
           >
             self loopback
           </span>
@@ -1693,7 +1693,7 @@ function NetworkDeviceRow({
               }}
               title={
                 device.isSelf
-                  ? 'dataFLOU\'s own loopback emissions cannot drive Hardware Mode — binding to one would suppress your scene\'s own emissions, breaking your forward-bus pattern.'
+                  ? 'datacomposa\'s own loopback emissions cannot drive Hardware Mode — binding to one would suppress your scene\'s own emissions, breaking your forward-bus pattern.'
                   : 'For every Pool template that has Hardware Mode configured, set its source device to this ip:port. Templates without HW Mode are untouched.'
               }
             >

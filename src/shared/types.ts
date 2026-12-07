@@ -1137,7 +1137,7 @@ export interface Track {
 // volume / tilt / colour). Functions inside a Template inherit IP/port +
 // OSC base path from the template unless they override.
 //
-// This deliberately mirrors dataFLOU's `ParamMeta` vocabulary so the
+// This deliberately mirrors dataflou's `ParamMeta` vocabulary so the
 // eventual merger can import C++ library configs as Templates and export
 // the user's authored Templates back out:
 //   - paramType ↔ ParamType (Bool, Number, Vector, Colour, String…)
@@ -1247,7 +1247,7 @@ export interface InstrumentTemplate {
   // mode): the hardware control has to reach the currently-emitted
   // value before its movement starts contributing. Movement detection
   // filters out devices that stream constant values when idle (so
-  // dataFLOU only listens when the user is actually moving a knob).
+  // datacomposa only listens when the user is actually moving a knob).
   hardwareMode?: HardwareModeConfig
   // Input Conditioning (v0.6) — ordered smoothing/filter chain applied
   // to this Instrument's incoming Hardware-Mode stream before catch
@@ -1298,7 +1298,7 @@ export interface DerivedParam {
   offset?: number
 }
 
-// Per-Instrument Hardware Mode configuration. When enabled, dataFLOU
+// Per-Instrument Hardware Mode configuration. When enabled, datacomposa
 // listens for OSC from `deviceIp:devicePort` (one of the senders in
 // the Network discovery list) and uses incoming values to override
 // the scene's per-arg-slot output for this Instrument's Parameters.
@@ -1670,7 +1670,7 @@ export interface StateTrigger {
   learned?: LearnedState
   actions: {
     midi?: StateMidiAction
-    // Fire a dataFLOU scene at enter (the IMU literally plays the
+    // Fire a datacomposa scene at enter (the IMU literally plays the
     // compositor). Exit does not stop the scene — scenes have their own
     // lifecycle; this is a trigger, not a gate.
     triggerSceneId?: string
@@ -1694,7 +1694,7 @@ export interface PoseWaypoint {
   // Fired when the playhead ARRIVES at this waypoint. Note kind fires a
   // gated note (there's no per-waypoint "exit"); CC sends its enter value.
   midi?: StateMidiAction
-  // Optionally also trigger a dataFLOU scene on arrival.
+  // Optionally also trigger a datacomposa scene on arrival.
   triggerSceneId?: string
 }
 
@@ -2109,9 +2109,9 @@ export interface Session {
   // Global Meta Controller bank — 8 user-assignable knobs that broadcast a
   // scaled value to up to 8 OSC destinations each. Persisted with the session.
   metaController: MetaController
-  // OSC forwarding — dataFLOU listens on `defaultDestPort` and, for
+  // OSC forwarding — datacomposa listens on `defaultDestPort` and, for
   // every enabled target in this list, copies each received UDP packet
-  // onward. Lets dataFLOU sit in front of Pd / Ableton / second machine
+  // onward. Lets datacomposa sit in front of Pd / Ableton / second machine
   // when the upstream sender (e.g. a Teensy-firmware-locked controller)
   // can only target one port and we still need multiple consumers.
   // Optional + defaults to `[]` for back-compat with v0.4 sessions.
@@ -2144,7 +2144,7 @@ export interface Session {
   generative?: GenerativeConfig
   // Incoming OSC listener port (v0.5.10). Stored on the session so
   // the binding travels with the file -- when you reopen the
-  // session, dataFLOU re-binds to the same port automatically.
+  // session, datacomposa re-binds to the same port automatically.
   // Optional + back-compat: when missing, the renderer falls back
   // to its localStorage value (`dataflou.networkPort:v1`) or 9000.
   listenerPort?: number
@@ -2397,8 +2397,8 @@ export interface DiscoveredOscDevice {
   // True when the source IP is loopback (127.x or ::1) — a sender on
   // this machine. Informational only ("this machine" tag).
   isLoopback?: boolean
-  // (v0.6.6) True when the packets are dataFLOU's OWN emissions looping
-  // back (a local address + one of dataFLOU's own send-socket ports):
+  // (v0.6.6) True when the packets are datacomposa's OWN emissions looping
+  // back (a local address + one of datacomposa's own send-socket ports):
   // scene cells targeting 127.0.0.1:<listenerPort> as a "broadcast bus".
   // Hidden from Capture and the Hardware Mode device picker, shown as
   // "self loopback" and not bindable. A real sender on this machine —
@@ -2441,9 +2441,9 @@ export interface ForwardDiagEntry {
   lastSeenAtMs?: number
 }
 
-// One OSC forward destination. dataFLOU listens on `session.defaultDestPort`
+// One OSC forward destination. datacomposa listens on `session.defaultDestPort`
 // and, if any forward target is enabled, byte-copies every received UDP
-// packet onward to that target's ip:port. Lets dataFLOU sit in front of
+// packet onward to that target's ip:port. Lets datacomposa sit in front of
 // downstream consumers (Pure Data, Ableton, TouchDesigner, another
 // machine on the LAN) that used to share the listener port directly.
 //

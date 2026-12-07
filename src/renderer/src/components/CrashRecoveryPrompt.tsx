@@ -65,7 +65,7 @@ export default function CrashRecoveryPrompt(): JSX.Element | null {
     <Modal title="Restore from autosave?" onClose={dismiss}>
       <div className="flex flex-col gap-3">
         <p className="text-[12px] text-muted">
-          The previous run of dataFLOU didn&apos;t exit cleanly. Pick an autosave
+          The previous run of datacomposa didn&apos;t exit cleanly. Pick an autosave
           to restore, or dismiss to start fresh.
         </p>
         <div className="flex flex-col gap-1 max-h-[300px] overflow-y-auto">

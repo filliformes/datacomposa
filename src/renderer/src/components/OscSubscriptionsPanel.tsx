@@ -114,7 +114,7 @@ export function OscSubscriptionsPanel(): JSX.Element {
         <span
           className="label"
           title={
-            'Some OSC devices only stream after you ask. dataFLOU sends their ' +
+            'Some OSC devices only stream after you ask. datacomposa sends their ' +
             '"subscribe" message when the session loads, keeps it alive with a ' +
             'heartbeat, and re-subscribes if the device restarts. The data then ' +
             'arrives at this listener like any sender — ready for Capture.'
@@ -153,7 +153,7 @@ export function OscSubscriptionsPanel(): JSX.Element {
       {!portClash && replyPortMismatch && (
         <Warning>
           Data still arrives on port {listener.port}, but Pandore sends its
-          heartbeat replies to port {PANDORE_REPLY_PORT}, so dataFLOU can't check the
+          heartbeat replies to port {PANDORE_REPLY_PORT}, so datacomposa can't check the
           link.{' '}
           <InlineButton onClick={() => setListenerPort(PANDORE_REPLY_PORT)}>
             Listen on {PANDORE_REPLY_PORT}

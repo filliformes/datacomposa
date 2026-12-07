@@ -4,7 +4,7 @@
 // Each State has a detector (explicit Rules, AND-combined, or a
 // Learned centroid+variance model recorded by demonstration), a
 // trigger mode (Enter+Exit / One-shot / Continuous match→CC), and
-// actions (MIDI note or CC out + optionally trigger a dataFLOU scene).
+// actions (MIDI note or CC out + optionally trigger a datacomposa scene).
 //
 // The engine evaluates states per incoming packet AFTER Input
 // Conditioning (engine.ts evaluateStateTriggers); this component is
@@ -109,7 +109,7 @@ export function StateTriggersSection({
       <div
         className="flex items-center gap-1.5"
         title={
-          'State Triggers watch the incoming Hardware-Mode stream and fire MIDI (and/or a dataFLOU scene) when the instrument reaches a defined state.\n\n' +
+          'State Triggers watch the incoming Hardware-Mode stream and fire MIDI (and/or a datacomposa scene) when the instrument reaches a defined state.\n\n' +
           'Two detector flavors per state:\n' +
           '• Rules — explicit per-address conditions, AND-combined. Deterministic.\n' +
           '• Learned — hold the pose, hit Record: the engine memorizes it (centroid + variance) and matches by distance, Wekinator-style.\n\n' +
@@ -864,7 +864,7 @@ function StateActionsEditor({
       </div>
       <label
         className="flex items-center gap-1.5"
-        title="Also trigger a dataFLOU scene when the state enters (a pose literally plays the compositor). The scene runs its own lifecycle — exiting the state does not stop it."
+        title="Also trigger a datacomposa scene when the state enters (a pose literally plays the compositor). The scene runs its own lifecycle — exiting the state does not stop it."
       >
         <span className="label shrink-0">Scene</span>
         <select

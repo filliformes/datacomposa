@@ -2,6 +2,8 @@
 // MIDI INPUT (learn, triggers, Meta knobs) is Web MIDI in the renderer;
 // MIDI OUTPUT is native (@julusian/midi, see midiOut.ts) driven by the engine.
 
+// First: bring the settings over from the dataFLOU_compositor folder (see the file).
+import './userDataMigration'
 import {
   app,
   BrowserWindow,
@@ -236,7 +238,7 @@ function createWindow(): void {
     show: false,
     backgroundColor: '#1d1d1d',
     autoHideMenuBar: true,
-    title: `dataFLOU_compositor v${appVersion}`,
+    title: `datacomposa v${appVersion}`,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,

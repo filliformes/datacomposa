@@ -2,7 +2,7 @@
 // drawer. When a Pool item (Template or Function) is selected, this pane
 // renders a form to edit its fields. Builtin templates render read-only.
 //
-// The fields mirror dataFLOU's `ParamMeta` vocabulary so the eventual
+// The fields mirror dataflou's `ParamMeta` vocabulary so the eventual
 // import / export to the C++ library's JSON config is mechanical:
 //   • paramType ↔ ParamType
 //   • nature ↔ Nature
@@ -1605,7 +1605,7 @@ export function HardwareModeSection({
                 ) && (
                   <option value={deviceKey}>{deviceKey} (not discovered)</option>
                 )}
-              {/* (v0.5.12) Hard-exclude dataFLOU's own loopback
+              {/* (v0.5.12) Hard-exclude datacomposa's own loopback
                   emissions (isSelf) — binding HW Mode to them would
                   feed the scene back into itself. A real sender on this
                   machine (Pandore daemon) is listed normally. */}
@@ -1620,7 +1620,7 @@ export function HardwareModeSection({
             {networkDevices.length === 0 && (
               <span className="text-[9px] text-muted italic mt-0.5">
                 No devices discovered yet. Make sure the controller is
-                broadcasting OSC to dataFLOU's listen port — check the
+                broadcasting OSC to datacomposa's listen port — check the
                 Network tab in the Pool drawer.
               </span>
             )}
@@ -2081,12 +2081,12 @@ export function HardwareModeSection({
             label="Direct Output (scaled passthrough)"
             tooltip={
               'Continuously re-emits each Parameter’s CONDITIONED + SCALED hardware value to the destination below — with NO scene playing and NO catch required.\n\n' +
-              'Use this when you just want the controller (e.g. an IMU) to drive Ableton/Max through dataFLOU’s Input Conditioning + Per-parameter scaling, live, all the time.\n\n' +
+              'Use this when you just want the controller (e.g. an IMU) to drive Ableton/Max through datacomposa’s Input Conditioning + Per-parameter scaling, live, all the time.\n\n' +
               'The three output paths:\n' +
               '• OSC Forward = raw, UNSCALED byte copy.\n' +
               '• Engine cell emit = scaled, but only while a scene plays AND the slot is caught.\n' +
               '• Direct Output = scaled, always, no scene/catch.\n\n' +
-              'Emits on each Parameter’s incoming OSC address. Point it at your Max for Live device (127.0.0.1 + its udpreceive port). Use a port other than dataFLOU’s own listener (9000), and don’t also play a scene that targets the same address — the two would race.'
+              'Emits on each Parameter’s incoming OSC address. Point it at your Max for Live device (127.0.0.1 + its udpreceive port). Use a port other than datacomposa’s own listener (9000), and don’t also play a scene that targets the same address — the two would race.'
             }
           >
             <div className="flex flex-col gap-1">
@@ -2143,7 +2143,7 @@ export function HardwareModeSection({
                         }
                       })
                     }
-                    title="Destination port — the M4L device's udpreceive port (NOT 9000, that's dataFLOU's own listener)"
+                    title="Destination port — the M4L device's udpreceive port (NOT 9000, that's datacomposa's own listener)"
                   />
                 </div>
               )}
@@ -2236,7 +2236,7 @@ function HardwareModeStatusDot({
     const matchHint = deviceMatch === 'ipOnly' ? ' (matching ANY port on this IP)' : ''
     title =
       lastSeenAtMs === null
-        ? `No packets observed from ${deviceIp}${deviceMatch === 'ipPort' ? `:${devicePort}` : ''}${matchHint} since dataFLOU started. Controller offline? Wrong listener port? Firewall blocking? See Pool > Network for what IS arriving.`
+        ? `No packets observed from ${deviceIp}${deviceMatch === 'ipPort' ? `:${devicePort}` : ''}${matchHint} since datacomposa started. Controller offline? Wrong listener port? Firewall blocking? See Pool > Network for what IS arriving.`
         : `No packets from ${deviceIp}${deviceMatch === 'ipPort' ? `:${devicePort}` : ''}${matchHint} in the last ${Math.floor((now - lastSeenAtMs) / 1000)}s.`
     color = 'rgb(var(--c-warning, 234 179 8))'
   } else {

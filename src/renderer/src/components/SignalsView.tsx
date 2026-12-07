@@ -244,7 +244,7 @@ function HowTo(): JSX.Element {
     },
     {
       title: 'Assign the notes',
-      body: 'Open each pose and set its MIDI note/CC (and optionally a dataFLOU scene). Adjacent poses default to an ascending line you can re-map.'
+      body: 'Open each pose and set its MIDI note/CC (and optionally a datacomposa scene). Adjacent poses default to an ascending line you can re-map.'
     },
     {
       title: 'Perform',

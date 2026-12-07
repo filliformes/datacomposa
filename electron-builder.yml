@@ -1,5 +1,5 @@
 appId: com.vincentfillion.dataflou-compositor
-productName: dataFLOU_compositor
+productName: datacomposa
 copyright: Copyright © 2026 Vincent Fillion
 directories:
   output: release/${version}

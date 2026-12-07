@@ -39,6 +39,7 @@ export default function App(): JSX.Element {
     document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
 
+
   // Initialise the undo/redo subscriber exactly once. The module
   // watches `session` identity changes and captures pre-states into
   // a 3-deep ring buffer (debounced 500 ms so a typing burst counts
@@ -145,7 +146,7 @@ export default function App(): JSX.Element {
     }
     if (!sessionPart) sessionPart = 'Untitled'
     const verPart = appVersion ? ` v${appVersion}` : ''
-    document.title = `dataFLOU_compositor${verPart} : ${sessionPart}`
+    document.title = `datacomposa${verPart} : ${sessionPart}`
   }, [appVersion, sessionNameForTitle, currentFilePathForTitle])
 
   // Subscribe to engine state events.
@@ -276,7 +277,7 @@ export default function App(): JSX.Element {
   }, [])
 
   // v0.5.10 -- intercept Chromium's built-in zoom keyboard shortcuts
-  // (Ctrl+= / Ctrl+- / Ctrl+0) and route them through dataFLOU's
+  // (Ctrl+= / Ctrl+- / Ctrl+0) and route them through datacomposa's
   // own `uiScale`. Without this, those shortcuts hit webContents
   // zoom (a separate Chromium-level zoom system) which ISN'T
   // persisted in the session -- so a user who occasionally hits
@@ -1367,7 +1368,7 @@ export default function App(): JSX.Element {
             <p className="text-muted text-[11px]">
               {useStore.getState().currentFilePath
                 ? `Saving will overwrite "${useStore.getState().currentFilePath}".`
-                : 'No file path is associated yet — saving will create a new file in the dataFLOU Sessions folder named after the session.'}
+                : 'No file path is associated yet — saving will create a new file in the datacomposa Sessions folder named after the session.'}
             </p>
             {quitSaveError && (
               <p
@@ -1422,7 +1423,7 @@ export default function App(): JSX.Element {
             <p className="text-muted text-[11px]">
               {useStore.getState().currentFilePath
                 ? `Saving will overwrite "${useStore.getState().currentFilePath}".`
-                : 'No file path is associated yet — saving will create a new file in the dataFLOU Sessions folder named after the session.'}
+                : 'No file path is associated yet — saving will create a new file in the datacomposa Sessions folder named after the session.'}
             </p>
             {newSessionSaveError && (
               <p

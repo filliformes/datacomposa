@@ -1,5 +1,5 @@
 // Edit-view left sidebar — used to be a flat "Messages" column. With the
-// merger toward dataFLOU, every row is now an INSTRUMENT, and each
+// merger toward dataflou, every row is now an INSTRUMENT, and each
 // instrument is one of two kinds:
 //
 //   • template  — a Reaper-style group header. Owns no clips of its own;

@@ -1,12 +1,15 @@
-# dataFLOU_compositor
+
+# datacomposa
+
+*Formerly **dataFLOU_compositor**. Renamed in v0.7: **dataflou** is now the name of Alex Burton's mesh, which datacomposa is a node of. The first launch under the new name copies your settings, libraries, autosaves and mesh identity over from the old settings folder (which stays as it was), and an existing `Documents/dataFLOU/Sessions` folder keeps being used.*
 
 **Send OSC and MIDI data to many destinations as triggerable scenes.** A rotated‑Ableton‑Session‑style editor that fires multiple OSC bundles + MIDI messages at once with modulation, sequencing, transitions, delays, MIDI input control, an authorable **Pool of Instruments and Parameters**, a one‑click **Capture** function that snapshots live OSC / MIDI traffic into Pool Instruments + Saved Scenes, **OSC forwarding** so the compositor can sit in front of another software or another machine, **100‑deep undo/redo**, and a **per‑session GUI layout** that re‑opens at exactly the size and shape you left it.
 
-Since **v0.6** dataFLOU is also a **live‑hardware performance instrument**: a physical sensor (a 9‑axis IMU, a Trill bar, any OSC controller) can be conditioned, scaled, and either streamed straight to your DAW (**Direct Output**), used to fire scenes and MIDI on gesture **States** and ordered **Pose Sequences** (move through poses A→B→C, each firing its own note), or **recorded as looping automation** you play back per scene (**Motion Loop**) — with hands‑free record from a footswitch or the controller's own button. A dedicated **Signals** view (press **S**) is mission control for every gesture trigger across the session, with a companion recorder that captures a whole pose phrase hands‑free.
+Since **v0.6** datacomposa is also a **live‑hardware performance instrument**: a physical sensor (a 9‑axis IMU, a Trill bar, any OSC controller) can be conditioned, scaled, and either streamed straight to your DAW (**Direct Output**), used to fire scenes and MIDI on gesture **States** and ordered **Pose Sequences** (move through poses A→B→C, each firing its own note), or **recorded as looping automation** you play back per scene (**Motion Loop**) — with hands‑free record from a footswitch or the controller's own button. A dedicated **Signals** view (press **S**) is mission control for every gesture trigger across the session, with a companion recorder that captures a whole pose phrase hands‑free.
 
 Since **v0.6.7** dataFLOU is also a **node of the dataflou mesh** — Alex Burton's network where sensors, synths and apps (ESP32, Teensy, desktop, Max) find each other and share typed parameters with no central server. Switch it on in **Pool → Mesh**: other nodes see your Parameters, scenes, transport and Meta knobs, and any of their sources can drive a Meta knob or fire a scene.
 
-![dataFLOU_compositor - Edit view](docs/images/dataFLOU_Compositor_EditMode.png)
+![datacomposa - Edit view](docs/images/dataFLOU_Compositor_EditMode.png)
 
 Built as a desktop app for Windows, macOS and Linux using Electron + React. Sessions are saved as plain JSON files and round‑trip cleanly between machines.
 
@@ -135,7 +138,7 @@ You build a grid of **Instruments** (rows - each Instrument is a typed group of 
 - **Scene‑to‑scene Morph**: one knob in the transport glides every cell from scene A to scene B over N ms.
 - **Pause freezes scene time**: Pressing Pause freezes the active scene's elapsed time; on Resume the countdown continues from where it was. Visual countdowns in Timeline + transport bar freeze in lockstep.
 - **Show / Kiosk mode**: locks the UI into a performance view (F11, hold Escape to exit).
-- **Autosave + crash recovery**: silent snapshot every 60 s to `~/AppData/Roaming/dataFLOU/autosave/`, keeps 30 rolling copies. Writes are atomic so a crash mid‑save can never corrupt the session file.
+- **Autosave + crash recovery**: silent snapshot every 60 s to `~/AppData/Roaming/datacomposa/autosave/`, keeps 30 rolling copies. Writes are atomic so a crash mid‑save can never corrupt the session file.
 - **Save‑before‑quit + Save‑before‑new (v0.5)**: clicking the OS X button or the **New** button prompts a "Save before…?" modal with Yes / No / Cancel. Yes overwrites the current file or writes into the project's `Sessions/` folder. No discards. Cancel aborts.
 - **Per‑session GUI layout (v0.5)**: zoom, row height, column widths, inspector width, drawer height, and Collapse Scenes / Collapse Instruments flags are saved inside the session file. Re‑opening a session restores the exact layout you saved.
 - **Monitor drawer (renamed v0.5)**: bottom panel streams BOTH outgoing OSC AND outgoing MIDI in parallel resizable columns. Per‑data‑column widths drag from the header. Filter + Pause + Clear. Buffers persist across drawer close. Toggle with **O**.
@@ -158,19 +161,20 @@ OSC is sent over UDP. The engine runs in the Electron main process at a configur
 Requires [Node.js](https://nodejs.org) (LTS or newer).
 
 ```bash
-git clone https://github.com/filliformes/dataFLOU_compositor.git
-cd dataFLOU_compositor
+git clone https://github.com/filliformes/datacomposa.git
+cd datacomposa
 npm install
 npm run dev          # launch in dev mode with hot reload
 ```
 
 ### Build a Windows installer
 
+
 ```bash
 npm run build:win
 ```
 
-Produces an installer under `release/<version>/dataFLOU_compositor-<version>-win-x64.exe` plus an unpacked `win-unpacked/` directory.
+Produces an installer under `release/<version>/datacomposa-<version>-win-x64.exe` plus an unpacked `win-unpacked/` directory.
 
 ### Build a macOS dmg (must run on a Mac)
 
@@ -184,7 +188,7 @@ npm run build:mac
 npm run build:linux
 ```
 
-Produces a portable `release/<version>/dataFLOU_compositor-<version>-linux-x86_64.AppImage` — a single self-contained executable that runs on any x64 distro (e.g. the Pandore / LattePanda Mu) with no install step: `chmod +x` it and run. On a minimal system without FUSE, run it with `--appimage-extract-and-run`.
+Produces a portable `release/<version>/datacomposa-<version>-linux-x86_64.AppImage` — a single self-contained executable that runs on any x64 distro (e.g. the Pandore / LattePanda Mu) with no install step: `chmod +x` it and run. On a minimal system without FUSE, run it with `--appimage-extract-and-run`.
 
 ---
 
@@ -252,18 +256,19 @@ The listener stays closed by default so the app doesn't fight other tools for po
 
 ### dataflou mesh (Pool · Mesh tab)
 
-dataFLOU can join the **dataflou mesh**, the parameter network of Alex Burton's [dataflou library](https://gitlab.artificiel.org/projets/124_dataflou): every node (an ESP32 or Teensy sensor, a desktop app, a Max patch) announces itself over mDNS, declares a typed parameter tree, and streams values directly to whoever subscribes, with each side's range mapped automatically.
 
-- **Switch it on** in Pool → **Mesh** (off by default; Windows may ask once to allow the app on the network). Set the node's **name** and **universe** — only nodes in the same universe see each other. The identity is stored per machine, not in the session.
-- **What dataFLOU publishes**:
-  - `instruments/<instrument>/<parameter>` — whatever each Parameter row sends (1 number → number, 2–4 → vector, bool, string; otherwise one entry per argument), with the range taken from the Parameter's min/max;
-  - `scenes/<scene>` — true while that scene plays;
-  - `transport/scene`, `transport/playing`, `transport/bpm`;
-  - `meta/A1 … D8` — the Meta knobs, 0..1.
-- **What the mesh can drive**: a Meta knob (through the same smoothing as a MIDI CC), a scene (set `scenes/<scene>` to true), **GO** (`transport/go`) and **Stop all** (`transport/stop`).
-- **The tab** lists every node in the universe with its live parameter tree. **+** next to a destination binds any source to it (on any node — dataFLOU asks the remote node to subscribe); click a value to set it; **Flush** forgets an offline node everywhere.
-- OSC output is unchanged: the mesh runs alongside it.
-- Works with the C++ library (desktop, ESP32, Teensy) and its other ports; tested against Alex's C++ core. The protocol implementation is also published in the library's repository as `typescript/`.
+- **Switch it on** in Pool → **Mesh** (off by default; Windows may ask once to allow the app on the network). Set the node's **name** and **universe** (only nodes in the same universe see each other). The identity is kept per machine.
+  - **Transport** : `transport/go` and `transport/stop` (triggers), `transport/playing`, `transport/scene`, `transport/bpm`;
+  - **Meta knobs** : `meta/A1 … D8`, 0..1, which the mesh can read and play;
+  - **Scenes** : `scenes/<scene>`, one trigger each (fire it to play that scene);
+  - **each Instrument** : `instruments/<instrument>/<parameter>`, whatever each Parameter row sends (1 number, 2 to 4 numbers as a vector, more as one array, bool, string).
+- **What the mesh can play here** : a Meta knob (with the knob's own smoothing, plus a wire's range, invert, smoothing and glide-back on loss), **GO**, **Stop all**, any scene. With **mesh scenes recall ours** ticked, a mesh scene number also fires datacomposa's scene of that number.
+- **Network** : every node of the universe, online or remembered (forget an offline one), with its parameters : **⌖** locate it on its node, **◉** watch its value live, wire it **→ datacomposa** (a free Meta knob, or any of our destinations) or feed it **← datacomposa** from one of our sources.
+- **Data** : what flows in and out, live, with a small graph of each value.
+- **Connections** : every wire on the mesh, how each of ours stands (bound, waiting, grounding, free), **⚙** to shape it, and where it lives : **PC** (this computer, every session) or **SESSION** (saved in the session file, played when that session is open). "new wires" sets where a new one goes.
+- **visualizer ↗** opens dataflou's own web visualizer, served by datacomposa on this computer only; **identify** shows this node in every visualizer; **halt mesh** is dataflou's mesh-wide stop.
+- OSC and MIDI output are unchanged : the mesh runs beside them.
+- `npm run test:mesh` checks the node against Alex's `dataflou-node` 9.3 (needs `native/dataflou` built, see its README).
 
 ### Group triggers (Instrument × Scene)
 

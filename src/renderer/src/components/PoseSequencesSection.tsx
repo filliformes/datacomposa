@@ -1,6 +1,6 @@
 // Pose Sequences section (v0.6.5) — an ordered "phrase" of learned
 // poses ("waypoints"). As the performer moves THROUGH the poses in
-// order, each one fires its MIDI note/CC (and/or a dataFLOU scene) when
+// order, each one fires its MIDI note/CC (and/or a datacomposa scene) when
 // reached. Think of a State Trigger as a single freeze-frame; a Pose
 // Sequence is the whole video: pose A → note, pose B → note, pose C → …
 //
@@ -96,7 +96,7 @@ export function PoseSequencesSection({
       <div
         className="flex items-center gap-1.5"
         title={
-          'A Pose Sequence is an ordered phrase of poses. As you move THROUGH them in order, each fires its MIDI (and/or a dataFLOU scene) when reached — pose A → note, then pose B → note, then C…\n\n' +
+          'A Pose Sequence is an ordered phrase of poses. As you move THROUGH them in order, each fires its MIDI (and/or a datacomposa scene) when reached — pose A → note, then pose B → note, then C…\n\n' +
           'Strict order: only the next expected pose fires (skipping ahead does nothing).\n' +
           'Wait-in-place: a stray pose never rewinds — the playhead simply waits.\n' +
           'Loop: wrap back to the first pose after the last. One-shot: park on the last until Reset.\n\n' +
@@ -1056,7 +1056,7 @@ function WaypointMidiEditor({
       </div>
       <label
         className="flex items-center gap-1.5"
-        title="Also trigger a dataFLOU scene when this pose is reached. The scene runs its own lifecycle afterward."
+        title="Also trigger a datacomposa scene when this pose is reached. The scene runs its own lifecycle afterward."
       >
         <span className="label shrink-0">Scene</span>
         <select

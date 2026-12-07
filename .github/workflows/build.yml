@@ -34,7 +34,7 @@ jobs:
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: dataFLOU_compositor-windows
+          name: datacomposa-windows
           path: |
             release/*/*.exe
             release/*/*.exe.blockmap
@@ -74,7 +74,7 @@ jobs:
       - name: Upload macOS artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: dataFLOU_compositor-macos
+          name: datacomposa-macos
           path: |
             release/*/*.dmg
             release/*/*.dmg.blockmap
@@ -108,7 +108,7 @@ jobs:
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: dataFLOU_compositor-linux
+          name: datacomposa-linux
           path: |
             release/*/*.AppImage
           if-no-files-found: error

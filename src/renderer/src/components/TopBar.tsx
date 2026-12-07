@@ -50,7 +50,7 @@ export default function TopBar(): JSX.Element {
 
   const [midiDevices, setMidiDevices] = useState<MidiDevice[]>([])
   // Click-to-toggle preferences sub-toolbar (lives under the main toolbar and
-  // currently houses the theme picker). Triggered by clicking the dataFLOU
+  // currently houses the theme picker). Triggered by clicking the datacomposa
   // brand label at the top-left.
   const [prefsOpen, setPrefsOpen] = useState(false)
   const theme = useStore((s) => s.theme)
@@ -152,7 +152,7 @@ export default function TopBar(): JSX.Element {
           title={prefsOpen ? 'Hide preferences' : 'Show preferences'}
           aria-expanded={prefsOpen}
         >
-          dataFLOU
+          datacomposa
         </button>
         {/* OSC Monitor lives on the main toolbar — useful mid-performance,
             so it stays visible in show mode (no data-hide-in-show). */}
@@ -306,7 +306,7 @@ export default function TopBar(): JSX.Element {
       <FileErrorModal message={fileError} onClose={() => setFileError(null)} />
     )}
 
-    {/* Preferences sub-toolbar — toggled by clicking the dataFLOU brand
+    {/* Preferences sub-toolbar — toggled by clicking the datacomposa brand
         label. Sits immediately below the main toolbar and pushes the rest
         of the app down (normal flex-column flow in App.tsx). */}
     {prefsOpen && (
@@ -589,7 +589,7 @@ function SessionListenerPort(): JSX.Element {
   return (
     <div
       className="flex items-center gap-1"
-      title="Incoming OSC listener port. dataFLOU binds a UDP socket to this port so the Network tab can discover senders and Hardware Mode can catch their packets. Persisted with the session file so reopening rebinds automatically."
+      title="Incoming OSC listener port. datacomposa binds a UDP socket to this port so the Network tab can discover senders and Hardware Mode can catch their packets. Persisted with the session file so reopening rebinds automatically."
     >
       <span className="label shrink-0">Listen on</span>
       <input
@@ -872,7 +872,7 @@ function ForwardPopoverButton(): JSX.Element {
             </div>
             <div className="px-3 py-2 text-[10px] text-muted leading-snug">
               Every UDP packet received on the Default OSC port is
-              byte-copied to each enabled target below. Lets dataFLOU
+              byte-copied to each enabled target below. Lets datacomposa
               sit in front of Pure Data, Ableton, or another machine
               when the upstream sender's port is fixed.
             </div>
