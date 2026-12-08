@@ -2587,6 +2587,12 @@ export interface ExposedApi {
   // Used by the Save-before-quit modal when no path is associated.
   sessionSaveToDefault: (session: Session) => Promise<string>
   sessionOpen: () => Promise<{ session: Session; path: string } | null>
+  // A file opened without the dialog (the --session=<file> launch argument)
+  sessionOpenPath: (path: string) => Promise<{ session: Session; path: string }>
+  // The --session=<file> given at launch, once (null after, or without one)
+  startupSession: () => Promise<string | null>
+  // A second launch with --session=<file>
+  onOpenSessionPath: (cb: (path: string) => void) => () => void
   // Autosave / crash recovery
   autosaveCrashCheck: () => Promise<{ crashed: boolean; entries: AutosaveEntry[] }>
   autosaveLoad: (path: string) => Promise<Session>

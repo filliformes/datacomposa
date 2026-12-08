@@ -84,7 +84,7 @@ export async function saveTo(path: string, session: Session): Promise<boolean> {
  * Resolve the default "Sessions" folder — somewhere the user can
  * find, not buried in `<userData>`. Cases:
  *   - DEV (electron-vite dev / `npm run dev`): `process.cwd()` is
- *     the project root (e.g. `C:\Users\filli\Projects\dataFLOU_Merge`).
+ *     the project root (e.g. `C:\Users\filli\Projects\datacomposa`).
  *     The folder is `<root>/Sessions`.
  *   - PORTABLE .exe (electron-builder `portable`): the exe runs from
  *     a temp extraction dir that is deleted on exit, so use the
@@ -165,7 +165,14 @@ export async function open(
     properties: ['openFile']
   })
   if (result.canceled || result.filePaths.length === 0) return null
-  const path = result.filePaths[0]
+  return readSession(result.filePaths[0])
+}
+
+/**
+ * Read and check one session file (Open, and a session given at launch
+ * with --session=<file>). Throws a readable error when it does not parse.
+ */
+export async function readSession(path: string): Promise<{ session: Session; path: string }> {
   const text = await fs.readFile(path, 'utf8')
   // Parse defensively — a hand-edited or truncated file would otherwise
   // throw a raw SyntaxError back across IPC with no helpful context.

@@ -52,6 +52,8 @@ Built as a desktop app for Windows, macOS and Linux using Electron + React. Sess
 - [Sessions](#sessions)
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - [Architecture](#architecture)
+- [Release notes - 0.7.1](#release-notes---071)
+- [Release notes - 0.7.0](#release-notes---070)
 - [Release notes - 0.6.7](#release-notes---067)
 - [Release notes - 0.6.6](#release-notes---066)
 - [Release notes - 0.6.5](#release-notes---065)
@@ -639,6 +641,16 @@ src/
 ```
 
 ---
+
+## Release notes - 0.7.1
+
+A small release for installations that start datacomposa for you.
+
+- **Open a session at launch : `--session=<file>`.** `datacomposa --session="C:/…/My show.dcomp.json"` opens that session as Open does (the integrity check included). Launched again with `--session=` while it runs, the open window loads that session. Only the `=` form is read.
+- **A Parameter has no value on the mesh until it plays.** Before, a published Parameter (`instruments/<instrument>/<parameter>`) announced its minimum from the start, so a node wired to it took that value the moment datacomposa joined the mesh (a volume wired to it went to 0). It is now *unknown* until a clip or a scene plays it, and a wired node keeps its own value until then.
+- **A scene that stops lets its values be on the mesh.** When a scene ends (or another one takes its place), its Parameters fade to 0 by OSC as before; on the mesh they no longer do. A wired node keeps the last value the scene gave it, and decides itself what a released source means (it holds, or goes to its ground if it declares one). Before, a scene that set an instrument's volume took that volume back to 0 when it ended.
+- **A scene played again says its values again on the mesh**, the same ones too: a wired node someone has moved since (a knob turned by hand) takes the scene's value back. Before, a value equal to the last one sent was not sent.
+- **No crash when the console goes away.** A log line written to a closed console (the terminal or program that started datacomposa ended) threw an error dialog from the main process; it is now ignored.
 
 ## Release notes - 0.7.0
 

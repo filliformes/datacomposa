@@ -1433,8 +1433,14 @@ export class SceneEngine {
   // in main/index.ts.
   private onDerived: ((e: OscEvent) => void) | null = null
   // dataflou mesh — every value a Parameter row emits (OSC on or off),
-  // published as that row's mesh source param.
-  private onTrackOutput: ((trackId: string, args: OscArg[], scaleToUnit: boolean) => void) | null = null
+  // published as that row's mesh source param. A row that is stopping
+  // (its fade to 0 after its scene ends) is not: on the mesh a stop lets
+  // the value be, and each destination decides what a released source
+  // means (held, or grounded if it declares one).
+  // `fresh` = the row's first emit since its cell (re)triggered: a
+  // scene played again sends its value again, even the same one (a
+  // node the public has moved since takes it back).
+  private onTrackOutput: ((trackId: string, args: OscArg[], scaleToUnit: boolean, fresh: boolean) => void) | null = null
   setOnDerived(cb: ((e: OscEvent) => void) | null): void {
     this.onDerived = cb
   }
@@ -1456,7 +1462,7 @@ export class SceneEngine {
     this.sender.setOnSent(cb)
   }
   /** Source port every engine OSC send leaves from (0 until bound). */
-  setOnTrackOutput(cb: ((trackId: string, args: OscArg[], scaleToUnit: boolean) => void) | null): void {
+  setOnTrackOutput(cb: ((trackId: string, args: OscArg[], scaleToUnit: boolean, fresh: boolean) => void) | null): void {
     this.onTrackOutput = cb
   }
   getOscLocalPort(): number {
@@ -5836,8 +5842,8 @@ export class SceneEngine {
             if (oscEmitAllowed) {
               this.sender.sendMany(cell.destIp, cell.destPort, cell.oscAddress, args)
             }
-            if (this.onTrackOutput && track?.kind !== 'template') {
-              this.onTrackOutput(trackId, args, !!cell.scaleToUnit)
+            if (this.onTrackOutput && track?.kind !== 'template' && !ts.stopping) {
+              this.onTrackOutput(trackId, args, !!cell.scaleToUnit, !ts.hasEmittedNumeric)
             }
             ts.hasEmittedNumeric = true
             // MIDI parallel emit — same source-slot rule as the main
@@ -6379,8 +6385,8 @@ export class SceneEngine {
               perToken.map((a) => ({ type: a.type, value: a.value }))
             )
           }
-          if (this.onTrackOutput && track?.kind !== 'template') {
-            this.onTrackOutput(trackId, perToken, false)
+          if (this.onTrackOutput && track?.kind !== 'template' && !ts.stopping) {
+            this.onTrackOutput(trackId, perToken, false, !ts.hasEmittedNumeric)
           }
           ts.lastSentString = baseRaw
           ts.lastStringAtSceneId = ts.activeSceneId
@@ -7139,8 +7145,8 @@ export class SceneEngine {
             outs as OscArg[]
           )
         }
-        if (this.onTrackOutput && track?.kind !== 'template') {
-          this.onTrackOutput(trackId, outs as OscArg[], !!cell.scaleToUnit)
+        if (this.onTrackOutput && track?.kind !== 'template' && !ts.stopping) {
+          this.onTrackOutput(trackId, outs as OscArg[], !!cell.scaleToUnit, !ts.hasEmittedNumeric)
         }
         // Track "we've emitted at least once" regardless of whether
         // OSC actually went out — the Hold rest-behaviour dedup +

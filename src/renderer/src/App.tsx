@@ -54,6 +54,26 @@ export default function App(): JSX.Element {
     initUndo()
   }, [])
 
+  // A session given at launch (--session=<file>, how IMPRESSION[S] starts
+  // datacomposa) or by a second launch: opened like Open does.
+  useEffect(() => {
+    async function openPath(path: string): Promise<void> {
+      try {
+        const res = await window.api.sessionOpenPath(path)
+        useStore.getState().requestSessionLoad(res.session, res.path)
+      } catch (e) {
+        console.error('[session] open failed', path, (e as Error)?.message)
+        alert(`Could not open the session:
+${path}
+${(e as Error)?.message ?? ''}`)
+      }
+    }
+    void window.api.startupSession().then((p) => {
+      if (p) void openPath(p)
+    })
+    return window.api.onOpenSessionPath((p) => void openPath(p))
+  }, [])
+
   // Mirror show-mode to <html data-show-mode> so CSS can hide edit chrome
   // selectively. Styling lives in styles.css under [data-show-mode='true'].
   const showMode = useStore((s) => s.showMode)

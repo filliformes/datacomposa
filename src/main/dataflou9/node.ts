@@ -396,10 +396,17 @@ export class DataflouNode {
 
   // ── what we give ────────────────────────────────────────────────────────
 
-  private valuesFor(params: Iterable<DfParam>, values: Map<string, DfValue>): Array<[string, DfValue]> {
-    const out: Array<[string, DfValue]> = []
+  private valuesFor(params: Iterable<DfParam>, values: Map<string, DfValue>): Array<[string, DfValue | null]> {
+    const out: Array<[string, DfValue | null]> = []
     for (const p of params) {
       if (p.type === 'trigger') continue
+      // A Parameter row has no value until a clip or a scene plays it : unknown
+      // (null), not its minimum. A connection made to it then sends nothing, so
+      // an instrument wired to it keeps its own value when datacomposa arrives.
+      if (!values.has(p.path) && p.path.startsWith('instruments/')) {
+        out.push([p.path, null])
+        continue
+      }
       const v = values.get(p.path) ?? (p.type === 'bool' ? p.init >= 0.5 : p.type === 'array' ? new Array<number>(p.size ?? 1).fill(p.init) : p.init)
       out.push([p.path, p.type === 'bool' ? !!v && v !== 0 : v])
     }

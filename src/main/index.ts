@@ -4,6 +4,11 @@
 
 // First: bring the settings over from the dataFLOU_compositor folder (see the file).
 import './userDataMigration'
+
+// A console whose reader went away (a pipe closed : the terminal or the program
+// that started us) must not crash the app : every log line would throw EPIPE,
+// uncaught, from wherever it was written (seen from the dataflou log).
+for (const s of [process.stdout, process.stderr]) s?.on?.('error', () => {})
 import {
   app,
   BrowserWindow,
@@ -129,11 +134,32 @@ let crashCheckAnswered = false
 // One instance only: two processes would share (and fight over) the
 // `.running` crash marker, the autosave folder and the scene / pool
 // library files. A second launch just focuses the running window.
+// A session to open at launch: `--session=<file>` (the IMPRESSION[S]
+// launcher starts datacomposa this way). Only the `=` form: Chromium may
+// reorder a separate value in a second launch's argv.
+function sessionArg(argv: string[]): string | null {
+  for (const a of argv) {
+    if (a.startsWith('--session=')) {
+      const p = a.slice('--session='.length).replace(/^"(.*)"$/, '$1')
+      if (p) return p
+    }
+  }
+  return null
+}
+// Taken by the renderer once its page is up (app:startupSession).
+let startupSessionPath: string | null = sessionArg(process.argv)
+
 const hasSingleInstanceLock = app.requestSingleInstanceLock()
 if (!hasSingleInstanceLock) {
   app.quit()
 } else {
-  app.on('second-instance', () => {
+  app.on('second-instance', (_e, argv) => {
+    // A second launch with --session=<file> opens that file here.
+    const p = sessionArg(argv)
+    if (p) {
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('app:openSessionPath', p)
+      else startupSessionPath = p
+    }
     if (mainWindow && !mainWindow.isDestroyed()) {
       if (mainWindow.isMinimized()) mainWindow.restore()
       mainWindow.show()
@@ -354,7 +380,7 @@ app.whenReady().then(async () => {
     sendToRenderer('engine:state', s)
     dataflouEngineState(s)
   })
-  engine.setOnTrackOutput((trackId, args, unit) => dataflouTrackOutput(trackId, args, unit))
+  engine.setOnTrackOutput((trackId, args, unit, fresh) => dataflouTrackOutput(trackId, args, unit, fresh))
 
   // Two-stage modulator — push the engine's per-tick effective
   // Modulation 1 for the cell the Inspector is watching. Throttled
@@ -583,6 +609,19 @@ app.whenReady().then(async () => {
     // Only when a session was actually returned (user didn't cancel the
     // dialog and the file parsed).
     if (result) engine.markSessionLoaded()
+    return result
+  })
+
+  // A session given at launch (--session=<file>): the path, once.
+  ipcMain.handle('app:startupSession', () => {
+    const p = startupSessionPath
+    startupSessionPath = null
+    return p
+  })
+  // Open a known file without the dialog (the launch argument).
+  ipcMain.handle('session:openPath', async (_e, path: string) => {
+    const result = await sessionIO.readSession(path)
+    engine.markSessionLoaded()
     return result
   })
 

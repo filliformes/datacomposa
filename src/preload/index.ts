@@ -39,6 +39,13 @@ const api: ExposedApi = {
   sessionSaveAs: (s: Session) => ipcRenderer.invoke('session:saveAs', s),
   sessionSave: (s: Session, path: string) => ipcRenderer.invoke('session:saveTo', s, path),
   sessionOpen: () => ipcRenderer.invoke('session:open'),
+  sessionOpenPath: (path: string) => ipcRenderer.invoke('session:openPath', path),
+  startupSession: () => ipcRenderer.invoke('app:startupSession'),
+  onOpenSessionPath: (cb) => {
+    const h = (_e: Electron.IpcRendererEvent, path: string): void => cb(path)
+    ipcRenderer.on('app:openSessionPath', h)
+    return () => ipcRenderer.off('app:openSessionPath', h)
+  },
 
   autosaveCrashCheck: () => ipcRenderer.invoke('autosave:crashCheck'),
   autosaveLoad: (path: string) => ipcRenderer.invoke('autosave:load', path),

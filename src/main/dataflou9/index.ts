@@ -349,13 +349,14 @@ function restart(why: string): void {
 }
 
 // ── what the app plays, for the mesh ────────────────────────────────────────
-function out(path: string, v: DfValue): void {
+function out(path: string, v: DfValue, again = false): void {
   values.set(path, v)
   if (!node) return
   // the mesh is playing this one now : it says it itself
   if (Date.now() - (inAt.get(path) ?? 0) < ECHO_MS) return
   const k = Array.isArray(v) ? v.join() : String(v)
-  if (lastOut.get(path) === k) return
+  // (again : a scene played anew says its value anew, the same one too)
+  if (lastOut.get(path) === k && !again) return
   lastOut.set(path, k)
   outBuffer[path] = v
 }
@@ -396,19 +397,20 @@ function toValue(type: DfType, args: Array<ArgLike | undefined>, unit: boolean, 
   return null
 }
 
-/** A Parameter row emitted (the engine's hook). */
-export function dataflouTrackOutput(trackId: string, args: ArgLike[], scaleToUnit: boolean): void {
+/** A Parameter row emitted (the engine's hook). `fresh` : its first value since
+ *  its cell (re)triggered. */
+export function dataflouTrackOutput(trackId: string, args: ArgLike[], scaleToUnit: boolean, fresh = false): void {
   const b = layout?.tracks.get(trackId)
   if (!b) return
   const picked = b.editable && args.length > Math.max(...b.editable, -1) ? b.editable.map((i) => args[i]) : args
   if (b.path && b.type) {
     const v = toValue(b.type, picked, scaleToUnit, b.min, b.max)
-    if (v !== null) out(b.path, v)
+    if (v !== null) out(b.path, v, fresh)
     return
   }
   b.split?.forEach((c, i) => {
     const v = toValue(c.type, [picked[i]], scaleToUnit && c.type === 'number', b.min, b.max)
-    if (v !== null) out(c.path, v)
+    if (v !== null) out(c.path, v, fresh)
   })
 }
 
